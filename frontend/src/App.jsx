@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import "./App.css";
 import Proracuni from "./Proracuni";
-import { apiFetch } from "./api";
+import { apiFetch, shranjenaSeja } from "./api";
 
 const API = "http://localhost:8080/api";
 const VELIKOST_STRANI = 5; // koliko stroškov je na eni strani
@@ -28,6 +28,12 @@ function App() {
   const [napaka, setNapaka] = useState("");
   const [verzija, setVerzija] = useState(0);
   const [sporociloIzvoz, setSporociloIzvoz] = useState(""); // NOVO: sporočilo pri izvozu CSV
+
+  // --- upravljanje kategorij (samo administrator) ---
+  const jeAdministrator = shranjenaSeja()?.vloga === "ADMINISTRATOR";
+  const [urejanaKategorijaId, setUrejanaKategorijaId] = useState(null); // id kategorije, ki jo urejamo
+  const [imeUrejaneKategorije, setImeUrejaneKategorije] = useState("");
+  const [sporociloKategorije, setSporociloKategorije] = useState("");
 
   // Naloži stroške z iskanjem, filtrom, stranjo in razvrščanjem
   async function naloziStroske() {
@@ -200,6 +206,60 @@ function App() {
     setVerzija(verzija + 1);
   }
 
+  // Začni urejati kategorijo: v vnosno polje damo njeno trenutno ime
+  function zacniUrejanjeKategorije(kategorija) {
+    setSporociloKategorije("");
+    setUrejanaKategorijaId(kategorija.id);
+    setImeUrejaneKategorije(kategorija.naziv);
+  }
+
+  function preklicUrejanjaKategorije() {
+    setUrejanaKategorijaId(null);
+    setImeUrejaneKategorije("");
+  }
+
+  // Shrani novo ime kategorije (PUT)
+  async function shraniKategorijo(id) {
+    setSporociloKategorije("");
+    const odgovor = await apiFetch(`${API}/kategorija/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ naziv: imeUrejaneKategorije }),
+    });
+
+    if (!odgovor.ok) {
+      // Strežnik vrne {"napaka": "..."}, to sporočilo prikažemo
+      const podatki = await odgovor.json().catch(() => ({}));
+      setSporociloKategorije(podatki.napaka || "Urejanje kategorije ni uspelo");
+      return;
+    }
+    preklicUrejanjaKategorije();
+    naloziKategorije();
+    naloziStroske();
+    setVerzija(verzija + 1);
+  }
+
+  // Izbriši kategorijo (DELETE) po potrditvi
+  async function izbrisiKategorijo(kategorija) {
+    setSporociloKategorije("");
+    if (!window.confirm(`Ali res želite izbrisati kategorijo »${kategorija.naziv}«?`)) {
+      return; // uporabnik je kliknil Prekliči
+    }
+
+    const odgovor = await apiFetch(`${API}/kategorija/${kategorija.id}`, { method: "DELETE" });
+
+    if (!odgovor.ok) {
+      const podatki = await odgovor.json().catch(() => ({}));
+      setSporociloKategorije(podatki.napaka || "Brisanje kategorije ni uspelo");
+      return;
+    }
+    if (filterKategorija === String(kategorija.id)) {
+      setFilterKategorija(""); // če je bil filter na izbrisani kategoriji, ga ponastavimo
+    }
+    naloziKategorije();
+    setVerzija(verzija + 1);
+  }
+
   return (
     <div className="app">
       <h1>Stroški</h1>
@@ -214,6 +274,36 @@ function App() {
         />
         <button type="submit">Dodaj kategorijo</button>
       </form>
+
+      {/* Seznam kategorij z urejanjem in brisanjem (samo administrator) */}
+      {jeAdministrator && (
+        <div className="kategorije">
+          <h2>Kategorije</h2>
+          {sporociloKategorije && <p className="napaka">{sporociloKategorije}</p>}
+          <ul>
+            {kategorije.map((k) => (
+              <li key={k.id}>
+                {urejanaKategorijaId === k.id ? (
+                  <>
+                    <input
+                      value={imeUrejaneKategorije}
+                      onChange={(e) => setImeUrejaneKategorije(e.target.value)}
+                    />
+                    <button type="button" onClick={() => shraniKategorijo(k.id)}>Shrani</button>
+                    <button type="button" onClick={preklicUrejanjaKategorije}>Prekliči</button>
+                  </>
+                ) : (
+                  <>
+                    {k.naziv}{" "}
+                    <button type="button" onClick={() => zacniUrejanjeKategorije(k)}>Uredi</button>
+                    <button type="button" onClick={() => izbrisiKategorijo(k)}>Izbriši</button>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Obrazec za strošek */}
       <form onSubmit={shrani}>

@@ -149,11 +149,104 @@ Zgodbe izhajajo iz primerov uporabe PU1 (Registracija) in PU2 (Prijava) v [prime
 - `Proracun` je edinstven za par (uporabnik, kategorija). Ker se je omejitev spremenila, se proračuni hranijo v novi tabeli `proracun_uporabnika`. Stari proračuni brez lastnika se ne prenesejo.
 - Poizvedbe v `StrosekRepository` (`poisci`, `porabaPoKategorijah`) in `ProracunRepository` filtrirajo po id prijavljenega uporabnika.
 - `StrosekController` in `ProracunController` prejmeta prijavljenega uporabnika iz zahteve. Pri tujem ali neobstoječem strošku vrneta `404`, da ne razkrijeta, da strošek obstaja.
-- Kategorije ostanejo skupne vsem uporabnikom (upravlja jih administrator, US6).
+- Kategorije ostanejo skupne vsem uporabnikom (upravlja jih administrator, US6a in US6b).
 - Stroški, vneseni pred to spremembo, nimajo lastnika in se ne prikažejo nikomur.
 
 ---
 
-## US6 – Upravljanje kategorij (administrator)
+## US6a – Urejanje kategorije
+
+**Zgodba:** Kot administrator želim preimenovati obstoječo kategorijo, da so kategorije stroškov vedno pravilno poimenovane in se pri vseh stroških te kategorije prikaže novo ime.
 
 - **Odgovoren član:** Jure Završnik
+- **Prioriteta:** srednja
+- **Ocena zahtevnosti:** 3
+- **GitHub Issue:** [#20](https://github.com/JureZavrsnik1/stroski-app/issues/20)
+
+### Sprejemni kriteriji
+
+**AC1 – uspešno urejanje kategorije**
+- **Given:** administrator je prijavljen in kategorija »Hrana« obstaja.
+- **When:** pri kategoriji klikne »Uredi«, spremeni ime v »Prehrana« in klikne »Shrani«.
+- **Then:** kategorija se v seznamu prikaže z imenom »Prehrana« in prav tako pri vseh stroških, ki jo uporabljajo.
+
+**AC2 – prazno ime kategorije (scenarij napake)**
+- **Given:** administrator je prijavljen in ureja kategorijo.
+- **When:** izbriše ime in klikne »Shrani«.
+- **Then:** kategorija se ne spremeni in prikaže se sporočilo »Ime kategorije ne sme biti prazno«.
+
+**AC3 – navaden uporabnik ne more urejati (scenarij napake)**
+- **Given:** prijavljen je uporabnik z vlogo UPORABNIK.
+- **When:** poskuša urediti kategorijo.
+- **Then:** gumb »Uredi« se mu ne prikaže, strežnik pa zahtevo za posodobitev zavrne s kodo 403 in kategorija ostane nespremenjena.
+
+### Podrobnosti implementacije
+
+**Poslovna pravila**
+- Kategorije lahko ureja samo uporabnik z vlogo `ADMINISTRATOR`.
+- Ime kategorije ne sme biti prazno. Presledki na začetku in koncu se odstranijo.
+- Ker stroški kažejo na kategorijo, se novo ime samodejno prikaže pri vseh stroških te kategorije.
+
+**Zaledni del**
+- `KategorijaController`: `PUT /api/kategorija/{id}` s telesom `{ "naziv": "..." }`. Odgovori: `200` s posodobljeno kategorijo, `400` za prazno ime, `403` za uporabnika, ki ni administrator, `404` za neobstoječo kategorijo. Napake se vrnejo v obliki `{ "napaka": "..." }`.
+- Prijavljeni uporabnik se prebere iz zahteve (`PrijavaInterceptor`), vlogo preveri metoda `Uporabnik.jeAdministrator()`.
+
+**Čelni del**
+- V `App.jsx` se razdelek »Kategorije« z gumbom »Uredi« prikaže samo, če je v seji vloga `ADMINISTRATOR`.
+- Ob kliku na »Uredi« se ime spremeni v vnosno polje z gumboma »Shrani« in »Prekliči«. Sporočilo strežnika o napaki se prikaže pod naslovom razdelka.
+
+**Testiranje**
+- Zaledje preizkušeno s klici API (administrator `200`, prazno ime `400`, navaden uporabnik `403`).
+- Vmesnik ročno preizkušen za AC1 do AC3 kot `admin1` in `navaden1`.
+
+---
+
+## US6b – Brisanje kategorije
+
+**Zgodba:** Kot administrator želim izbrisati kategorijo, ki je ne potrebujemo več, da seznam kategorij ostane pregleden, hkrati pa ne izgubim stroškov, ki to kategorijo še uporabljajo.
+
+- **Odgovoren član:** Jure Završnik
+- **Prioriteta:** srednja
+- **Ocena zahtevnosti:** 3
+- **GitHub Issue:** [#21](https://github.com/JureZavrsnik1/stroski-app/issues/21)
+
+### Sprejemni kriteriji
+
+**AC1 – uspešno brisanje neuporabljene kategorije**
+- **Given:** administrator je prijavljen in kategorija »Darila« obstaja, vendar je noben strošek ne uporablja.
+- **When:** pri kategoriji klikne »Izbriši« in potrdi brisanje.
+- **Then:** kategorija izgine iz seznama kategorij in iz izbire pri vnosu stroška.
+
+**AC2 – kategorija je v uporabi (scenarij napake)**
+- **Given:** administrator je prijavljen in kategorijo »Hrana« uporablja vsaj en strošek.
+- **When:** pri kategoriji klikne »Izbriši« in potrdi brisanje.
+- **Then:** kategorija se ne izbriše, strežnik vrne kodo 409, prikaže se sporočilo »Kategorije ni mogoče izbrisati, ker jo uporabljajo stroški«, stroški pa ostanejo nespremenjeni.
+
+**AC3 – preklic brisanja**
+- **Given:** administrator je prijavljen in je kliknil »Izbriši«.
+- **When:** v potrditvenem oknu klikne »Prekliči«.
+- **Then:** kategorija ostane v seznamu.
+
+**AC4 – navaden uporabnik ne more brisati (scenarij napake)**
+- **Given:** prijavljen je uporabnik z vlogo UPORABNIK.
+- **When:** poskuša izbrisati kategorijo.
+- **Then:** gumb »Izbriši« se mu ne prikaže, strežnik pa zahtevo zavrne s kodo 403 in kategorija ostane nespremenjena.
+
+### Podrobnosti implementacije
+
+**Poslovna pravila**
+- Kategorije lahko briše samo uporabnik z vlogo `ADMINISTRATOR`.
+- Kategorije, ki jo uporablja vsaj en strošek, ni mogoče izbrisati. S tem se prepreči izguba povezave med stroški in kategorijo.
+- Pred brisanjem se prikaže potrditveno okno, v katerem lahko administrator brisanje prekliče.
+
+**Zaledni del**
+- `KategorijaController`: `DELETE /api/kategorija/{id}`. Odgovori: `204` ob uspehu, `403` za uporabnika, ki ni administrator, `404` za neobstoječo kategorijo, `409` z `{ "napaka": "Kategorije ni mogoče izbrisati, ker jo uporabljajo stroški" }`, če kategorijo uporablja strošek.
+- `StrosekRepository.existsByKategorijaId(id)` preveri, ali obstaja strošek s to kategorijo.
+
+**Čelni del**
+- Gumb »Izbriši« se prikaže samo administratorju. Klik odpre potrditveno okno (`window.confirm`). Ob potrditvi se pokliče `DELETE`, ob napaki pa se prikaže sporočilo strežnika.
+- Če je bil filter nastavljen na izbrisano kategorijo, se ponastavi na »Vse kategorije«.
+
+**Testiranje**
+- Zaledje preizkušeno s klici API (brisanje neuporabljene kategorije `204`, navaden uporabnik `403`, kategorija v uporabi `409`).
+- Vmesnik ročno preizkušen za AC1 do AC4 kot `admin1` in `navaden1`.
