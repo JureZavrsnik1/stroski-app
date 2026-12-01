@@ -182,7 +182,22 @@ Zgodbe izhajajo iz primerov uporabe PU1 (Registracija) in PU2 (Prijava) v [prime
 
 ### Podrobnosti implementacije
 
-(dopolnim po končani implementaciji)
+**Poslovna pravila**
+- Kategorije lahko ureja samo uporabnik z vlogo `ADMINISTRATOR`.
+- Ime kategorije ne sme biti prazno. Presledki na začetku in koncu se odstranijo.
+- Ker stroški kažejo na kategorijo, se novo ime samodejno prikaže pri vseh stroških te kategorije.
+
+**Zaledni del**
+- `KategorijaController`: `PUT /api/kategorija/{id}` s telesom `{ "naziv": "..." }`. Odgovori: `200` s posodobljeno kategorijo, `400` za prazno ime, `403` za uporabnika, ki ni administrator, `404` za neobstoječo kategorijo. Napake se vrnejo v obliki `{ "napaka": "..." }`.
+- Prijavljeni uporabnik se prebere iz zahteve (`PrijavaInterceptor`), vlogo preveri metoda `Uporabnik.jeAdministrator()`.
+
+**Čelni del**
+- V `App.jsx` se razdelek »Kategorije« z gumbom »Uredi« prikaže samo, če je v seji vloga `ADMINISTRATOR`.
+- Ob kliku na »Uredi« se ime spremeni v vnosno polje z gumboma »Shrani« in »Prekliči«. Sporočilo strežnika o napaki se prikaže pod naslovom razdelka.
+
+**Testiranje**
+- Zaledje preizkušeno s klici API (administrator `200`, prazno ime `400`, navaden uporabnik `403`).
+- Vmesnik ročno preizkušen za AC1 do AC3 kot `admin1` in `navaden1`.
 
 ---
 
@@ -219,4 +234,19 @@ Zgodbe izhajajo iz primerov uporabe PU1 (Registracija) in PU2 (Prijava) v [prime
 
 ### Podrobnosti implementacije
 
-(dopolnim po končani implementaciji)
+**Poslovna pravila**
+- Kategorije lahko briše samo uporabnik z vlogo `ADMINISTRATOR`.
+- Kategorije, ki jo uporablja vsaj en strošek, ni mogoče izbrisati. S tem se prepreči izguba povezave med stroški in kategorijo.
+- Pred brisanjem se prikaže potrditveno okno, v katerem lahko administrator brisanje prekliče.
+
+**Zaledni del**
+- `KategorijaController`: `DELETE /api/kategorija/{id}`. Odgovori: `204` ob uspehu, `403` za uporabnika, ki ni administrator, `404` za neobstoječo kategorijo, `409` z `{ "napaka": "Kategorije ni mogoče izbrisati, ker jo uporabljajo stroški" }`, če kategorijo uporablja strošek.
+- `StrosekRepository.existsByKategorijaId(id)` preveri, ali obstaja strošek s to kategorijo.
+
+**Čelni del**
+- Gumb »Izbriši« se prikaže samo administratorju. Klik odpre potrditveno okno (`window.confirm`). Ob potrditvi se pokliče `DELETE`, ob napaki pa se prikaže sporočilo strežnika.
+- Če je bil filter nastavljen na izbrisano kategorijo, se ponastavi na »Vse kategorije«.
+
+**Testiranje**
+- Zaledje preizkušeno s klici API (brisanje neuporabljene kategorije `204`, navaden uporabnik `403`, kategorija v uporabi `409`).
+- Vmesnik ročno preizkušen za AC1 do AC4 kot `admin1` in `navaden1`.
