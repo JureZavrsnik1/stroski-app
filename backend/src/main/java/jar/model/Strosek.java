@@ -1,5 +1,6 @@
 package jar.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -26,6 +27,11 @@ public class Strosek {
     @ManyToOne
     @JoinColumn(name = "kategorija_id")
     private Kategorija kategorija;
+
+    @JsonIgnore
+    @ManyToOne
+    @JoinColumn(name = "uporabnik_id")
+    private Uporabnik uporabnik;
 
     public Strosek() {
     }
@@ -80,5 +86,13 @@ public class Strosek {
 
     public void setKategorija(Kategorija kategorija) {
         this.kategorija = kategorija;
+    }
+
+    public Uporabnik getUporabnik() {
+        return uporabnik;
+    }
+
+    public void setUporabnik(Uporabnik uporabnik) {
+        this.uporabnik = uporabnik;
     }
 }

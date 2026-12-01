@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import "./App.css";
 import Proracuni from "./Proracuni";
+import { apiFetch } from "./api";
 
 const API = "http://localhost:8080/api";
 const VELIKOST_STRANI = 5; // koliko stroškov je na eni strani
@@ -42,7 +43,7 @@ function App() {
       parametri.append("kategorijaId", filterKategorija);
     }
 
-    const odgovor = await fetch(`${API}/strosek/iskanje?${parametri}`);
+    const odgovor = await apiFetch(`${API}/strosek/iskanje?${parametri}`);
     const podatki = await odgovor.json();
     setStroski(podatki.content);
     setSteviloStrani(podatki.totalPages);
@@ -58,7 +59,7 @@ function App() {
     }
 
     try {
-      const odgovor = await fetch(`${API}/strosek/izvoz?${parametri}`);
+      const odgovor = await apiFetch(`${API}/strosek/izvoz?${parametri}`);
 
       // 204 = ni zadetkov, datoteke ne prenesemo
       if (odgovor.status === 204) {
@@ -84,7 +85,7 @@ function App() {
   }
 
   async function naloziKategorije() {
-    const odgovor = await fetch(`${API}/kategorija`);
+    const odgovor = await apiFetch(`${API}/kategorija`);
     setKategorije(await odgovor.json());
   }
 
@@ -143,7 +144,7 @@ function App() {
     };
 
     const naslov = urejanjeId ? `${API}/strosek/${urejanjeId}` : `${API}/strosek`;
-    const odgovor = await fetch(naslov, {
+    const odgovor = await apiFetch(naslov, {
       method: urejanjeId ? "PUT" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(telo),
@@ -175,21 +176,21 @@ function App() {
   }
 
   async function izbrisi(id) {
-    await fetch(`${API}/strosek/${id}`, { method: "DELETE" });
+    await apiFetch(`${API}/strosek/${id}`, { method: "DELETE" });
     if (izbran && izbran.id === id) setIzbran(null);
     naloziStroske();
     setVerzija(verzija + 1);
   }
 
   async function pokaziPodrobnosti(id) {
-    const odgovor = await fetch(`${API}/strosek/${id}`);
+    const odgovor = await apiFetch(`${API}/strosek/${id}`);
     setIzbran(await odgovor.json());
   }
 
   async function dodajKategorijo(e) {
     e.preventDefault();
     if (!novaKategorija.trim()) return;
-    await fetch(`${API}/kategorija`, {
+    await apiFetch(`${API}/kategorija`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ naziv: novaKategorija }),

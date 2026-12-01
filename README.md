@@ -84,11 +84,13 @@ Podrobni opisi primerov uporabe: [docs/primeri-uporabe.md](docs/primeri-uporabe.
 
 Uporabniške zgodbe s sprejemnimi kriteriji: [docs/user-stories.md](docs/user-stories.md)
 
+Uporabniške zgodbe, druga različica (registracija, prijava, lastni podatki, upravljanje kategorij): [docs/user-stories_v2.md](docs/user-stories_v2.md)
+
 ## Razredni diagram
 
 ![Razredni diagram](docs/razredni-diagram.png)
 
-Dopolnjen razredni diagram z mesečnim proračunom (US1). Izvorna koda je tudi v [docs/razredni-diagram.mmd](docs/razredni-diagram.mmd).
+Dopolnjen razredni diagram z mesečnim proračunom (US1) ter registracijo in prijavo (US3, US4). Izvorna koda je tudi v [docs/razredni-diagram.mmd](docs/razredni-diagram.mmd).
 
 ```mermaid
 classDiagram
@@ -98,9 +100,50 @@ classDiagram
         -email: String
         -gesloHash: String
         -vloga: String
-        +registriraj(uporabniskoIme: String, email: String, geslo: String) Uporabnik
-        +prijavi(uporabniskoIme: String, geslo: String) boolean
-        +odjavi() void
+        -neuspesnePrijave: int
+        -zaklenjenDo: LocalDateTime
+        +jeAdministrator() boolean
+    }
+    class Seja {
+        -zeton: String
+        -ustvarjena: LocalDateTime
+        -poteceOb: LocalDateTime
+        +jePotekla(zdaj: LocalDateTime) boolean
+    }
+    class UporabnikService {
+        +registriraj(zahteva: RegistracijaZahteva) Uporabnik
+        +prijavi(zahteva: PrijavaZahteva) PrijavaOdgovor
+        +odjavi(zeton: String) void
+        +poisciPoZetonu(zeton: String) Optional~Uporabnik~
+        -novZeton() String
+    }
+    class AuthController {
+        +registriraj(zahteva: RegistracijaZahteva) ResponseEntity~Uporabnik~
+        +prijavi(zahteva: PrijavaZahteva) PrijavaOdgovor
+        +odjavi(zahteva: HttpServletRequest) ResponseEntity~Void~
+        +jaz(uporabnik: Uporabnik) Uporabnik
+    }
+    class PrijavaInterceptor {
+        +preHandle(zahteva: HttpServletRequest, odgovor: HttpServletResponse, handler: Object) boolean
+        +zetonIzZahteve(zahteva: HttpServletRequest)$ String
+    }
+    class RegistracijaZahteva {
+        <<record>>
+        +uporabniskoIme: String
+        +email: String
+        +geslo: String
+        +ponovitevGesla: String
+    }
+    class PrijavaZahteva {
+        <<record>>
+        +uporabniskoImeAliEmail: String
+        +geslo: String
+    }
+    class PrijavaOdgovor {
+        <<record>>
+        +zeton: String
+        +uporabniskoIme: String
+        +vloga: String
     }
     class Administrator {
         +dodajKategorijo(kategorija: Kategorija) Kategorija
@@ -177,24 +220,32 @@ classDiagram
 
     StrosekController ..> Strosek : uporablja
     Uporabnik <|-- Administrator
-    Uporabnik "1" -- "0..*" Strosek : ima
+    Strosek "0..*" -- "1" Uporabnik : ima
     Strosek "0..*" --> "1" Kategorija : pripada
     Administrator ..> Kategorija : upravlja
     Uporabnik "1" -- "0..*" Proracun : nastavi
-    Proracun "0..1" --> "1" Kategorija : velja za
+    Proracun "0..*" --> "1" Kategorija : velja za
     KategorijaController ..> Kategorija : uporablja
     ProracunController ..> Proracun : uporablja
     ProracunController ..> ProracunZahteva : prejme
     ProracunController ..> PregledProracuna : uporablja
     PregledProracuna ..> PregledKategorije : ustvari
     PregledProracuna ..> StanjeProracuna : doloci
+    Seja "0..*" --> "1" Uporabnik : pripada
+    AuthController ..> UporabnikService : uporablja
+    AuthController ..> RegistracijaZahteva : prejme
+    AuthController ..> PrijavaZahteva : prejme
+    PrijavaInterceptor ..> UporabnikService : preveri zeton
+    UporabnikService ..> Uporabnik : upravlja
+    UporabnikService ..> Seja : ustvari
+    UporabnikService ..> PrijavaOdgovor : ustvari
 ```
 
-Diagram prikazuje strukturo aplikacije skupaj z vsemi funkcionalnostmi iz primerov uporabe (registracija, prijava, upravljanje kategorij, pregled porabe). Registracija, prijava, upravljanje kategorij in pregled porabe v kodi še niso implementirani. Diagram vključuje tudi mesečni proračun po kategorijah (US1), ki je že implementiran.
+Diagram prikazuje strukturo aplikacije skupaj z vsemi funkcionalnostmi iz primerov uporabe (registracija, prijava, upravljanje kategorij, pregled porabe). Mesečni proračun po kategorijah (US1), registracija in prijava (US3, US4) ter lastni stroški in proračuni uporabnika (US5) so implementirani.
 
 ### Vloga razredov
 
-- **Uporabnik** – predstavlja uporabnika aplikacije (uporabniško ime, e-pošta, zgoščeno geslo, vloga). Registrira se, prijavi in beleži svoje stroške.
+- **Uporabnik** – predstavlja uporabnika aplikacije (uporabniško ime, e-pošta, zgoščeno geslo, vloga, število neuspešnih prijav in čas zaklepa). Vsak uporabnik ima svoje stroške in proračune.
 - **Administrator** – poseben uporabnik (dedovanje), ki upravlja kategorije stroškov.
 - **Strosek** – posamezen zabeležen izdatek (naziv, opomba, znesek, datum). Pripada natanko eni kategoriji.
 - **Kategorija** – skupina, v katero se razvrščajo stroški (npr. hrana, prevoz).
@@ -206,6 +257,11 @@ Diagram prikazuje strukturo aplikacije skupaj z vsemi funkcionalnostmi iz primer
 - **StanjeProracuna** – naštevni tip s stanji proračuna: v redu (pod 80 %), opozorilo (80–100 %), prekoračen (nad 100 %) in brez proračuna.
 - **PregledProracuna** – razred s poslovnimi pravili proračuna (izračun stanja, odstotka in preostanka). Ločen je od krmilnika in baze, zato ga je mogoče enotno testirati.
 - **ProracunController** – REST krmilnik za nastavljanje, odstranjevanje in mesečni pregled proračunov.
+- **Seja** – prijavna seja z naključnim žetonom, ki pripada enemu uporabniku in velja 8 ur.
+- **UporabnikService** – poslovna logika registracije, prijave in odjave: preverjanje podatkov, zgoščevanje gesla (BCrypt), zaklep računa po 5 neuspešnih prijavah, ustvarjanje in preverjanje žetonov.
+- **AuthController** – REST krmilnik `/api/auth` za registracijo, prijavo, odjavo in podatke prijavljenega uporabnika.
+- **PrijavaInterceptor** – pred vsako zahtevo na `/api/**` (razen registracije in prijave) preveri žeton v glavi `Authorization` in prijavljenega uporabnika posreduje krmilnikom.
+- **RegistracijaZahteva**, **PrijavaZahteva**, **PrijavaOdgovor** – podatkovni objekti (record) za telo zahtev registracije in prijave ter odgovor s prijavnim žetonom.
 
 ### Ključne metode
 
@@ -213,7 +269,10 @@ Diagram prikazuje strukturo aplikacije skupaj z vsemi funkcionalnostmi iz primer
 - `izvoziCsv` (StrosekController) – vrne vse stroške, ki ustrezajo iskanju in filtru, v obliki datoteke CSV.
 - `porabaPoKategorijah` (StrosekController) – za izbrano obdobje sešteje porabo po kategorijah.
 - `createStrosek`, `posodobi`, `izbrisi` (StrosekController) – dodajanje, urejanje in brisanje stroška.
-- `registriraj`, `prijavi` (Uporabnik) – ustvarita uporabniški račun in preverita prijavne podatke.
+- `registriraj` (UporabnikService) – preveri podatke in edinstvenost ter shrani račun z zgoščenim geslom.
+- `prijavi` (UporabnikService) – preveri uporabniško ime ali e-pošto in geslo, vodi števec neuspešnih prijav in ob uspehu ustvari sejo z žetonom.
+- `odjavi`, `poisciPoZetonu` (UporabnikService) – razveljavi žeton oziroma vrne uporabnika veljavne seje.
+- `preHandle` (PrijavaInterceptor) – zavrne zahtevo brez veljavnega žetona s statusom 401.
 - `dodajKategorijo`, `urediKategorijo`, `izbrisiKategorijo` (Administrator) – upravljanje kategorij.
 - `nastavi` (ProracunController) – ustvari ali posodobi proračun kategorije; znesek, manjši ali enak 0, zavrne z napako 400, neobstoječo kategorijo z 404.
 - `pregled` (ProracunController) – za izbrani mesec sešteje stroške po kategorijah, jih poveže s proračuni in za vsako kategorijo vrne PregledKategorije.
@@ -224,8 +283,8 @@ Diagram prikazuje strukturo aplikacije skupaj z vsemi funkcionalnostmi iz primer
 ### Povezave med razredi
 
 - **Dedovanje:** Administrator podeduje od Uporabnika.
-- **Asociacija:** Uporabnik ima več stroškov, Strosek pripada eni Kategoriji. Uporabnik nastavi več proračunov, Proracun velja za eno Kategorijo (vsaka kategorija ima največ en proračun).
-- **Odvisnost:** kontrolerji uporabljajo Strosek, Kategorijo in Proracun, Administrator upravlja Kategorijo. ProracunController uporablja PregledProracuna, ta pa ustvari PregledKategorije in določi StanjeProracuna. Statične metode v PregledProracuna so podčrtane.
+- **Asociacija:** Uporabnik ima več stroškov, Strosek pripada eni Kategoriji. Uporabnik nastavi več proračunov, Proracun velja za eno Kategorijo (vsak uporabnik ima za kategorijo največ en proračun). Seja pripada enemu Uporabniku.
+- **Odvisnost:** kontrolerji uporabljajo Strosek, Kategorijo in Proracun, Administrator upravlja Kategorijo. ProracunController uporablja PregledProracuna, ta pa ustvari PregledKategorije in določi StanjeProracuna. AuthController in PrijavaInterceptor uporabljata UporabnikService, ta pa ustvari Sejo in PrijavaOdgovor. Statične metode so podčrtane.
 
 ## O projektu
 
@@ -289,7 +348,8 @@ stroski-app/
 │   ├── primeri-uporabe.md           podrobni opisi primerov uporabe
 │   ├── razredni-diagram.png         razredni diagram
 │   ├── razredni-diagram.mmd         izvorna koda razrednega diagrama (Mermaid)
-│   └── user-stories.md              uporabniške zgodbe in sprejemni kriteriji
+│   ├── user-stories.md              uporabniške zgodbe in sprejemni kriteriji
+│   └── user-stories_v2.md           uporabniške zgodbe, druga različica
 ├── postman/                         Postman zbirka za testiranje API-ja
 ├── .gitignore
 └── README.md
@@ -360,6 +420,12 @@ npm run dev
 ```
 
 Aplikacija je na http://localhost:5173. Zaledje mora teči hkrati. Frontend mora biti na portu 5173, ker zaledje (CORS) dovoli samo ta naslov.
+
+### 6. Prijava in testi
+
+- Ob prvem obisku se registrirajte in prijavite. Vsi API-ji razen `/api/auth/registracija` in `/api/auth/prijava` zahtevajo glavo `Authorization: Bearer <žeton>`. V Swagger UI žeton vnesete z gumbom **Authorize**.
+- Stroški, vneseni pred uvedbo prijave, nimajo lastnika in se ne prikažejo. Proračuni se hranijo v novi tabeli `proracun_uporabnika`.
+- Testi zaledja tečejo na vgrajeni bazi H2, zato PostgreSQL ni potreben: `.\mvnw.cmd test` (Windows) ali `./mvnw test`.
 
 ## Navodila za razvijalce
 

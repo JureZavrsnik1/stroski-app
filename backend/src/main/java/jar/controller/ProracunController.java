@@ -1,12 +1,15 @@
 package jar.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jar.config.PrijavaInterceptor;
 import jar.dto.PregledKategorije;
 import jar.dto.ProracunZahteva;
 import jar.model.Kategorija;
 import jar.model.Proracun;
+import jar.model.Uporabnik;
 import jar.repository.KategorijaRepository;
 import jar.repository.ProracunRepository;
 import jar.repository.StrosekRepository;
@@ -42,8 +45,8 @@ public class ProracunController {
 
     @Operation(summary = "Vrne vse proračune")
     @GetMapping
-    public List<Proracun> pridobiVse() {
-        return proracunRepository.findAll();
+    public List<Proracun> pridobiVse(@Parameter(hidden = true) @RequestAttribute(PrijavaInterceptor.PRIJAVLJEN_UPORABNIK) Uporabnik uporabnik) {
+        return proracunRepository.findAllByUporabnikId(uporabnik.getId());
     }
 
     @Operation(summary = "Nastavi ali spremeni proračun kategorije",
@@ -52,7 +55,8 @@ public class ProracunController {
     @ApiResponse(responseCode = "400", description = "Znesek ni večji od 0")
     @ApiResponse(responseCode = "404", description = "Kategorija ne obstaja")
     @PutMapping("/{kategorijaId}")
-    public ResponseEntity<?> nastavi(@PathVariable Long kategorijaId, @RequestBody ProracunZahteva zahteva) {
+    public ResponseEntity<?> nastavi(@PathVariable Long kategorijaId, @RequestBody ProracunZahteva zahteva,
+                                     @Parameter(hidden = true) @RequestAttribute(PrijavaInterceptor.PRIJAVLJEN_UPORABNIK) Uporabnik uporabnik) {
         if (zahteva == null || zahteva.znesek() == null || zahteva.znesek() <= 0) {
             return ResponseEntity.badRequest().body(Map.of("napaka", NAPAKA_ZNESEK));
         }
@@ -60,8 +64,8 @@ public class ProracunController {
         if (kategorija.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
-        Proracun proracun = proracunRepository.findByKategorijaId(kategorijaId)
-                .orElse(new Proracun(kategorija.get(), 0));
+        Proracun proracun = proracunRepository.findByUporabnikIdAndKategorijaId(uporabnik.getId(), kategorijaId)
+                .orElse(new Proracun(uporabnik, kategorija.get(), 0));
         proracun.setZnesek(zahteva.znesek());
         return ResponseEntity.ok(proracunRepository.save(proracun));
     }
@@ -70,8 +74,10 @@ public class ProracunController {
     @ApiResponse(responseCode = "204", description = "Proračun odstranjen")
     @ApiResponse(responseCode = "404", description = "Kategorija nima proračuna")
     @DeleteMapping("/{kategorijaId}")
-    public ResponseEntity<Void> odstrani(@PathVariable Long kategorijaId) {
-        Optional<Proracun> proracun = proracunRepository.findByKategorijaId(kategorijaId);
+    public ResponseEntity<Void> odstrani(@PathVariable Long kategorijaId,
+                                         @Parameter(hidden = true) @RequestAttribute(PrijavaInterceptor.PRIJAVLJEN_UPORABNIK) Uporabnik uporabnik) {
+        Optional<Proracun> proracun =
+                proracunRepository.findByUporabnikIdAndKategorijaId(uporabnik.getId(), kategorijaId);
         if (proracun.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
@@ -85,7 +91,8 @@ public class ProracunController {
     @ApiResponse(responseCode = "200", description = "Pregled po kategorijah")
     @ApiResponse(responseCode = "400", description = "Neveljaven mesec")
     @GetMapping("/pregled")
-    public ResponseEntity<?> pregled(@RequestParam int leto, @RequestParam int mesec) {
+    public ResponseEntity<?> pregled(@RequestParam int leto, @RequestParam int mesec,
+                                     @Parameter(hidden = true) @RequestAttribute(PrijavaInterceptor.PRIJAVLJEN_UPORABNIK) Uporabnik uporabnik) {
         if (mesec < 1 || mesec > 12) {
             return ResponseEntity.badRequest().body(Map.of("napaka", "Mesec mora biti med 1 in 12"));
         }
@@ -93,12 +100,12 @@ public class ProracunController {
 
         Map<Long, Double> poraba = new HashMap<>();
         for (Object[] vrstica : strosekRepository.porabaPoKategorijah(
-                izbraniMesec.atDay(1), izbraniMesec.atEndOfMonth())) {
+                uporabnik.getId(), izbraniMesec.atDay(1), izbraniMesec.atEndOfMonth())) {
             poraba.put((Long) vrstica[0], ((Number) vrstica[1]).doubleValue());
         }
 
         Map<Long, Double> proracuni = new HashMap<>();
-        for (Proracun p : proracunRepository.findAll()) {
+        for (Proracun p : proracunRepository.findAllByUporabnikId(uporabnik.getId())) {
             proracuni.put(p.getKategorija().getId(), p.getZnesek());
         }
 

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { apiFetch } from "./api";
 
 const API = "http://localhost:8080/api";
 const NAPAKA_ZNESEK = "Znesek proračuna mora biti večji od 0 €";
@@ -43,7 +44,7 @@ function Proracuni({ osvezi }) {
 
   useEffect(() => {
     let aktivno = true;
-    fetch(`${API}/proracun/pregled?leto=${mesec.leto}&mesec=${mesec.mesec}`)
+    apiFetch(`${API}/proracun/pregled?leto=${mesec.leto}&mesec=${mesec.mesec}`)
       .then((odgovor) => (odgovor.ok ? odgovor.json() : Promise.reject()))
       .then((podatki) => {
         if (aktivno) {
@@ -67,7 +68,7 @@ function Proracuni({ osvezi }) {
       setNapaka(NAPAKA_ZNESEK);
       return;
     }
-    const odgovor = await fetch(`${API}/proracun/${kategorijaId}`, {
+    const odgovor = await apiFetch(`${API}/proracun/${kategorijaId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ znesek: znesek }),
@@ -84,7 +85,7 @@ function Proracuni({ osvezi }) {
   async function odstrani(kategorijaId, naziv) {
     if (!window.confirm(`Odstranim proračun za kategorijo »${naziv}«?`)) return;
     setNapaka("");
-    await fetch(`${API}/proracun/${kategorijaId}`, { method: "DELETE" });
+    await apiFetch(`${API}/proracun/${kategorijaId}`, { method: "DELETE" });
     setOsvezitev(osvezitev + 1);
   }
 
