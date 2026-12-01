@@ -34,4 +34,7 @@ public interface StrosekRepository extends JpaRepository<Strosek, Long> {
     List<Strosek> findAllByUporabnikId(Long uporabnikId);
 
     Optional<Strosek> findByIdAndUporabnikId(Long id, Long uporabnikId);
+
+    // Ali obstaja vsaj en strošek, ki uporablja to kategorijo? (za preprečitev brisanja)
+    boolean existsByKategorijaId(Long kategorijaId);
 }
