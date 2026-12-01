@@ -5,9 +5,50 @@ classDiagram
         -email: String
         -gesloHash: String
         -vloga: String
-        +registriraj(uporabniskoIme: String, email: String, geslo: String) Uporabnik
-        +prijavi(uporabniskoIme: String, geslo: String) boolean
-        +odjavi() void
+        -neuspesnePrijave: int
+        -zaklenjenDo: LocalDateTime
+        +jeAdministrator() boolean
+    }
+    class Seja {
+        -zeton: String
+        -ustvarjena: LocalDateTime
+        -poteceOb: LocalDateTime
+        +jePotekla(zdaj: LocalDateTime) boolean
+    }
+    class UporabnikService {
+        +registriraj(zahteva: RegistracijaZahteva) Uporabnik
+        +prijavi(zahteva: PrijavaZahteva) PrijavaOdgovor
+        +odjavi(zeton: String) void
+        +poisciPoZetonu(zeton: String) Optional~Uporabnik~
+        -novZeton() String
+    }
+    class AuthController {
+        +registriraj(zahteva: RegistracijaZahteva) ResponseEntity~Uporabnik~
+        +prijavi(zahteva: PrijavaZahteva) PrijavaOdgovor
+        +odjavi(zahteva: HttpServletRequest) ResponseEntity~Void~
+        +jaz(uporabnik: Uporabnik) Uporabnik
+    }
+    class PrijavaInterceptor {
+        +preHandle(zahteva: HttpServletRequest, odgovor: HttpServletResponse, handler: Object) boolean
+        +zetonIzZahteve(zahteva: HttpServletRequest)$ String
+    }
+    class RegistracijaZahteva {
+        <<record>>
+        +uporabniskoIme: String
+        +email: String
+        +geslo: String
+        +ponovitevGesla: String
+    }
+    class PrijavaZahteva {
+        <<record>>
+        +uporabniskoImeAliEmail: String
+        +geslo: String
+    }
+    class PrijavaOdgovor {
+        <<record>>
+        +zeton: String
+        +uporabniskoIme: String
+        +vloga: String
     }
     class Administrator {
         +dodajKategorijo(kategorija: Kategorija) Kategorija
@@ -84,14 +125,22 @@ classDiagram
 
     StrosekController ..> Strosek : uporablja
     Uporabnik <|-- Administrator
-    Uporabnik "1" -- "0..*" Strosek : ima
+    Strosek "0..*" -- "1" Uporabnik : ima
     Strosek "0..*" --> "1" Kategorija : pripada
     Administrator ..> Kategorija : upravlja
     Uporabnik "1" -- "0..*" Proracun : nastavi
-    Proracun "0..1" --> "1" Kategorija : velja za
+    Proracun "0..*" --> "1" Kategorija : velja za
     KategorijaController ..> Kategorija : uporablja
     ProracunController ..> Proracun : uporablja
     ProracunController ..> ProracunZahteva : prejme
     ProracunController ..> PregledProracuna : uporablja
     PregledProracuna ..> PregledKategorije : ustvari
     PregledProracuna ..> StanjeProracuna : doloci
+    Seja "0..*" --> "1" Uporabnik : pripada
+    AuthController ..> UporabnikService : uporablja
+    AuthController ..> RegistracijaZahteva : prejme
+    AuthController ..> PrijavaZahteva : prejme
+    PrijavaInterceptor ..> UporabnikService : preveri zeton
+    UporabnikService ..> Uporabnik : upravlja
+    UporabnikService ..> Seja : ustvari
+    UporabnikService ..> PrijavaOdgovor : ustvari
