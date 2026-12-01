@@ -280,23 +280,30 @@ function App() {
         <div className="kategorije">
           <h2>Kategorije</h2>
           {sporociloKategorije && <p className="napaka">{sporociloKategorije}</p>}
-          <ul>
+          <ul className="seznam-kategorij">
             {kategorije.map((k) => (
-              <li key={k.id}>
+              <li key={k.id} className="kategorija">
                 {urejanaKategorijaId === k.id ? (
                   <>
+                    {/* Način urejanja: vnosno polje + Shrani / Prekliči */}
                     <input
+                      className="ime-kategorije-vnos"
                       value={imeUrejaneKategorije}
                       onChange={(e) => setImeUrejaneKategorije(e.target.value)}
                     />
-                    <button type="button" onClick={() => shraniKategorijo(k.id)}>Shrani</button>
-                    <button type="button" onClick={preklicUrejanjaKategorije}>Prekliči</button>
+                    <div className="gumbi-kategorije">
+                      <button type="button" onClick={() => shraniKategorijo(k.id)}>Shrani</button>
+                      <button type="button" className="sekundarni" onClick={preklicUrejanjaKategorije}>Prekliči</button>
+                    </div>
                   </>
                 ) : (
                   <>
-                    {k.naziv}{" "}
-                    <button type="button" onClick={() => zacniUrejanjeKategorije(k)}>Uredi</button>
-                    <button type="button" onClick={() => izbrisiKategorijo(k)}>Izbriši</button>
+                    {/* Običajen prikaz: ime levo, gumba desno */}
+                    <span className="ime-kategorije">{k.naziv}</span>
+                    <div className="gumbi-kategorije">
+                      <button type="button" className="sekundarni" onClick={() => zacniUrejanjeKategorije(k)}>Uredi</button>
+                      <button type="button" className="nevarno" onClick={() => izbrisiKategorijo(k)}>Izbriši</button>
+                    </div>
                   </>
                 )}
               </li>

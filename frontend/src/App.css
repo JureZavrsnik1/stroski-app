@@ -210,3 +210,65 @@ button.sekundarni {
 button.sekundarni:hover {
   background: #d1d5db;
 }
+
+/* Upravljanje kategorij (administrator) */
+.kategorije {
+  background: white;
+  padding: 16px;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 16px;
+}
+
+.kategorije h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+
+/* Seznam brez pik, vsaka kategorija je svoja vrstica */
+.seznam-kategorij {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.kategorija {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* ime levo, gumbi desno */
+  gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px solid #eee;
+}
+
+.kategorija:last-child {
+  border-bottom: none;
+}
+
+.ime-kategorije {
+  font-size: 15px;
+}
+
+.ime-kategorije-vnos {
+  flex: 1;
+}
+
+/* Razmik med gumboma */
+.gumbi-kategorije {
+  display: flex;
+  gap: 8px;
+}
+
+.gumbi-kategorije button {
+  padding: 5px 12px;
+  font-size: 13px;
+}
+
+/* Rdeč gumb za brisanje */
+button.nevarno {
+  background: #dc2626;
+}
+
+button.nevarno:hover {
+  background: #b91c1c;
+}
