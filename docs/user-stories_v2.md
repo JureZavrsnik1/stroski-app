@@ -1,0 +1,159 @@
+# Uporabniške zgodbe – druga različica
+
+Funkcionalnosti: registracija, prijava in odjava, lastni stroški in proračuni (Samuel Perovšek), upravljanje kategorij (Jure Završnik)
+
+Zgodbe izhajajo iz primerov uporabe PU1 (Registracija) in PU2 (Prijava) v [primeri-uporabe.md](primeri-uporabe.md) ter iz razrednega diagrama v README.
+
+## US3 – Registracija
+
+**Zgodba:** Kot nov uporabnik želim ustvariti uporabniški račun z uporabniškim imenom, e-poštnim naslovom in geslom, da lahko beležim in pregledujem svoje stroške.
+
+- **Odgovoren član:** Samuel Perovšek
+- **Prioriteta:** visoka
+- **Ocena zahtevnosti:** 5
+- **GitHub Issue:** [#10](https://github.com/JureZavrsnik1/stroski-app/issues/10)
+
+### Sprejemni kriteriji
+
+**AC1 – uspešna registracija**
+- **Given:** uporabniško ime »ana« in e-poštni naslov »ana@mail.si« še nista v uporabi.
+- **When:** uporabnik v obrazec za registracijo vnese uporabniško ime »ana«, e-pošto »ana@mail.si«, geslo »Geslo123« in enako ponovitev gesla ter klikne »Registriraj se«.
+- **Then:** prikaže se sporočilo »Registracija je uspela. Zdaj se lahko prijavite.«, odpre se obrazec za prijavo, v bazi pa je shranjen nov račun z vlogo UPORABNIK in zgoščenim geslom (ne v čistem besedilu).
+
+**AC2 – neveljavni podatki (scenarij napake)**
+- **Given:** uporabnik je na obrazcu za registracijo.
+- **When:** pusti katero od polj prazno, vnese e-pošto brez znaka @, geslo, krajše od 8 znakov, ali ponovitev gesla, ki se ne ujema z geslom, in klikne »Registriraj se«.
+- **Then:** račun se ne ustvari, ob napačnem polju pa se prikaže ustrezno sporočilo, npr. »Geslo mora imeti vsaj 8 znakov« ali »Gesli se ne ujemata«.
+
+**AC3 – zasedeno uporabniško ime ali e-pošta (scenarij napake)**
+- **Given:** račun z uporabniškim imenom »ana« že obstaja.
+- **When:** nov uporabnik se poskusi registrirati z uporabniškim imenom »ana« (ne glede na velike in male črke).
+- **Then:** račun se ne ustvari in prikaže se sporočilo »Uporabniško ime je že zasedeno«. Enako velja za e-pošto s sporočilom »E-poštni naslov je že v uporabi«.
+
+### Podrobnosti implementacije
+
+**Poslovna pravila**
+- Uporabniško ime: 3–30 znakov, dovoljene so črke brez šumnikov, številke ter znaki `.`, `_` in `-`. Edinstveno ne glede na velike in male črke.
+- E-pošta: veljavna oblika (`ime@domena.si`), edinstvena ne glede na velike in male črke.
+- Geslo: vsaj 8 znakov, ponovitev se mora ujemati. Shrani se le zgoščeno z BCrypt.
+- Nov račun dobi vlogo `UPORABNIK`. Administratorja ni mogoče ustvariti z registracijo.
+
+**Zaledni del**
+- Entiteta `Uporabnik` (`id`, `uporabniskoIme`, `email`, `gesloHash`, `vloga`, `neuspesnePrijave`, `zaklenjenDo`) in `UporabnikRepository`.
+- `UporabnikService.registriraj(zahteva)` preveri podatke, edinstvenost in shrani račun z geslom, zgoščenim z `BCryptPasswordEncoder` (odvisnost `spring-security-crypto`).
+- `POST /api/auth/registracija` s telesom `{ uporabniskoIme, email, geslo, ponovitevGesla }`: `201` ob uspehu, `400` z `{ "napake": { polje: sporočilo } }` za neveljavne podatke, `409` za zasedeno ime ali e-pošto.
+- Geslo se nikoli ne vrne v odgovoru (`gesloHash` je skrit pred JSON-om).
+- Enotni testi v `UporabnikServiceTest`.
+
+**Čelni del**
+- Komponenta `Registracija.jsx` z obrazcem, preverjanjem vnosa pred pošiljanjem in prikazom napak, ki jih vrne strežnik.
+- Po uspešni registraciji se prikaže obrazec za prijavo s sporočilom o uspehu.
+
+---
+
+## US4 – Prijava in odjava
+
+**Zgodba:** Kot registriran uporabnik se želim prijaviti z uporabniškim imenom ali e-pošto in geslom ter se odjaviti, da do mojih podatkov dostopam le jaz.
+
+- **Odgovoren član:** Samuel Perovšek
+- **Prioriteta:** visoka
+- **Ocena zahtevnosti:** 5
+- **GitHub Issue:** [#11](https://github.com/JureZavrsnik1/stroski-app/issues/11)
+
+### Sprejemni kriteriji
+
+**AC1 – uspešna prijava**
+- **Given:** uporabnik »ana« z geslom »Geslo123« je registriran.
+- **When:** na obrazcu za prijavo vnese »ana« (ali »ana@mail.si«) in »Geslo123« ter klikne »Prijava«.
+- **Then:** prikaže se glavna stran s stroški, v glavi je napis »Prijavljen: ana« in gumb »Odjava«. Prijava ostane veljavna tudi po osvežitvi strani.
+
+**AC2 – napačni podatki (scenarij napake)**
+- **Given:** uporabnik »ana« je registriran.
+- **When:** vnese napačno geslo ali neobstoječe uporabniško ime in klikne »Prijava«.
+- **Then:** prijava ne uspe in prikaže se sporočilo »Napačno uporabniško ime ali geslo«, ki ne razkrije, kateri podatek je napačen.
+
+**AC3 – prazno polje (scenarij napake)**
+- **Given:** uporabnik je na obrazcu za prijavo.
+- **When:** pusti uporabniško ime ali geslo prazno in klikne »Prijava«.
+- **Then:** zahteva se ne pošlje in prikaže se sporočilo »Vnesite uporabniško ime in geslo«.
+
+**AC4 – zaklep po petih neuspešnih prijavah**
+- **Given:** uporabnik »ana« se je petkrat zapored prijavil z napačnim geslom.
+- **When:** se šestič poskusi prijaviti, tudi s pravilnim geslom.
+- **Then:** prijava ne uspe in prikaže se sporočilo »Račun je zaradi preveč neuspešnih prijav začasno zaklenjen. Poskusite znova čez 15 minut.«
+
+**AC5 – odjava**
+- **Given:** uporabnik »ana« je prijavljen.
+- **When:** klikne »Odjava«.
+- **Then:** prikaže se obrazec za prijavo, prejšnji žeton pa ni več veljaven (zahteva z njim vrne `401`).
+
+**AC6 – dostop brez prijave**
+- **Given:** uporabnik ni prijavljen.
+- **When:** pošlje zahtevo na katerikoli API razen registracije in prijave (npr. `GET /api/strosek`).
+- **Then:** strežnik vrne `401` s sporočilom »Prijava je potrebna«, aplikacija pa prikaže obrazec za prijavo.
+
+### Podrobnosti implementacije
+
+**Poslovna pravila**
+- Prijava je možna z uporabniškim imenom ali e-pošto (velike in male črke niso pomembne).
+- Po 5 zaporednih neuspešnih prijavah se račun zaklene za 15 minut. Uspešna prijava števec ponastavi.
+- Ob prijavi nastane prijavna seja z naključnim žetonom, ki velja 8 ur. Ob odjavi se seja izbriše.
+
+**Zaledni del**
+- Entiteta `Seja` (`zeton`, `uporabnik`, `ustvarjena`, `poteceOb`) in `SejaRepository`.
+- `UporabnikService`: `prijavi(zahteva)`, `odjavi(zeton)`, `poisciPoZetonu(zeton)`.
+- `AuthController`: `POST /api/auth/prijava` (`200` z `{ zeton, uporabniskoIme, vloga }`, `401` napačni podatki, `423` zaklenjen račun), `POST /api/auth/odjava` (`204`), `GET /api/auth/jaz` (podatki prijavljenega uporabnika).
+- `PrijavaInterceptor` preveri glavo `Authorization: Bearer <žeton>` za vse poti `/api/**` razen registracije in prijave. Ob neveljavnem žetonu vrne `401`, sicer prijavljenega uporabnika shrani v zahtevo, kjer ga krmilniki preberejo.
+
+**Čelni del**
+- Komponenta `Prijava.jsx` z obrazcem in prikazom napak.
+- Komponenta `Avtentikacija.jsx` hrani prijavljenega uporabnika, prikaže prijavo ali registracijo, dokler uporabnik ni prijavljen, in glavo z gumbom »Odjava«.
+- `api.js` shrani žeton v `localStorage`, ga doda v glavo vsake zahteve in ob odgovoru `401` uporabnika odjavi.
+
+---
+
+## US5 – Lastni stroški in proračuni
+
+**Zgodba:** Kot prijavljen uporabnik želim videti in urejati samo svoje stroške in proračune, da moji podatki ostanejo zasebni.
+
+- **Odgovoren član:** Samuel Perovšek
+- **Prioriteta:** visoka
+- **Ocena zahtevnosti:** 3
+- **GitHub Issue:** [#12](https://github.com/JureZavrsnik1/stroski-app/issues/12)
+
+### Sprejemni kriteriji
+
+**AC1 – nov strošek pripada prijavljenemu uporabniku**
+- **Given:** uporabnik »ana« je prijavljen.
+- **When:** doda strošek »Kosilo« v znesku 8,50 €.
+- **Then:** strošek se prikaže v njegovem seznamu, uporabniku »bor« pa se ne prikaže.
+
+**AC2 – seznam, iskanje, izvoz in proračuni le z lastnimi podatki**
+- **Given:** »ana« ima 3 stroške, »bor« pa 2.
+- **When:** »ana« odpre seznam stroškov, išče, izvozi CSV ali odpre pregled proračunov.
+- **Then:** vidi samo svoje 3 stroške in svoje proračune. Poraba v pregledu proračunov upošteva le njene stroške.
+
+**AC3 – dostop do tujega stroška (scenarij napake)**
+- **Given:** strošek z id 7 pripada uporabniku »bor«.
+- **When:** »ana« zahteva `GET`, `PUT` ali `DELETE` na `/api/strosek/7`.
+- **Then:** strežnik vrne `404`, strošek pa ostane nespremenjen.
+
+**AC4 – vsak uporabnik ima svoj proračun za kategorijo**
+- **Given:** »ana« ima za kategorijo »Hrana« proračun 150,00 €.
+- **When:** »bor« za kategorijo »Hrana« nastavi proračun 200,00 €.
+- **Then:** »ana« še vedno vidi 150,00 €, »bor« pa 200,00 €.
+
+### Podrobnosti implementacije
+
+- `Strosek` in `Proracun` dobita povezavo na `Uporabnik` (`@ManyToOne`, v JSON-u skrita).
+- `Proracun` je edinstven za par (uporabnik, kategorija). Ker se je omejitev spremenila, se proračuni hranijo v novi tabeli `proracun_uporabnika`. Stari proračuni brez lastnika se ne prenesejo.
+- Poizvedbe v `StrosekRepository` (`poisci`, `porabaPoKategorijah`) in `ProracunRepository` filtrirajo po id prijavljenega uporabnika.
+- `StrosekController` in `ProracunController` prejmeta prijavljenega uporabnika iz zahteve. Pri tujem ali neobstoječem strošku vrneta `404`, da ne razkrijeta, da strošek obstaja.
+- Kategorije ostanejo skupne vsem uporabnikom (upravlja jih administrator, US6).
+- Stroški, vneseni pred to spremembo, nimajo lastnika in se ne prikažejo nikomur.
+
+---
+
+## US6 – Upravljanje kategorij (administrator)
+
+- **Odgovoren član:** Jure Završnik
