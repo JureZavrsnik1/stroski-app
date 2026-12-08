@@ -18,6 +18,7 @@ Spletna aplikacija za spremljanje osebnih stroškov: uporabnik zapisuje stroške
 11. [Navodila za nameščanje in zagon](#navodila-za-nameščanje-in-zagon)
 12. [Navodila za razvijalce](#navodila-za-razvijalce)
 13. [Standardi kodiranja](#standardi-kodiranja)
+14. [Testiranje](#testiranje)
 
 ## Vizija
 
@@ -330,14 +331,18 @@ stroski-app/
 ├── backend/                         Spring Boot zaledje
 │   ├── pom.xml                      odvisnosti in nastavitve gradnje
 │   ├── mvnw, mvnw.cmd               Maven Wrapper (zagon brez nameščenega Mavena)
-│   └── src/main/
-│       ├── java/jar/
-│       │   ├── controller/          REST krmilniki (StrosekController, KategorijaController)
-│       │   ├── model/               entitete (Strosek, Kategorija)
-│       │   ├── repository/          dostop do baze (JpaRepository, poizvedba za iskanje)
-│       │   └── CorsConfig.java      dovoli zahteve s frontenda (localhost:5173)
-│       └── resources/
-│           └── application.properties   povezava z bazo in nastavitve
+│   ├── src/main/
+│   │   ├── java/jar/
+│   │   │   ├── controller/          REST krmilniki (StrosekController, KategorijaController)
+│   │   │   ├── model/               entitete (Strosek, Kategorija)
+│   │   │   ├── repository/          dostop do baze (JpaRepository, poizvedba za iskanje)
+│   │   │   └── CorsConfig.java      dovoli zahteve s frontenda (localhost:5173)
+│   │   └── resources/
+│   │       └── application.properties   povezava z bazo in nastavitve
+│   └── src/test/java/jar/           NOVO: enotni in integracijski testi zaledja
+│       ├── config/                  PrijavaInterceptorTest
+│       ├── controller/              PrijavaInLastniStroskiTest
+│       └── service/                 UporabnikServiceTest, PregledProracunaTest
 ├── frontend/                        React uporabniški vmesnik
 │   ├── package.json                 odvisnosti in skripte
 │   └── src/
@@ -351,6 +356,8 @@ stroski-app/
 │   ├── user-stories.md              uporabniške zgodbe in sprejemni kriteriji
 │   └── user-stories_v2.md           uporabniške zgodbe, druga različica
 ├── postman/                         Postman zbirka za testiranje API-ja
+├── testiranje/                      NOVO: poročilo o testiranju
+│   └── porocilo_testiranja.md       opis enotnih testov, odgovornosti in analiza rezultatov
 ├── .gitignore
 └── README.md
 ```
@@ -444,3 +451,25 @@ Aplikacija je na http://localhost:5173. Zaledje mora teči hkrati. Frontend mora
 - **Java:** razredi `PascalCase`, metode in spremenljivke `camelCase`, paketi male črke. Razredi so razporejeni v pakete `controller`, `model`, `repository`. REST naslovi so oblike `/api/<vir>`, odgovori so JSON.
 - **React:** komponente `PascalCase`, funkcije in spremenljivke `camelCase`. Uporabljamo funkcijske komponente s `useState` in `useEffect`. Kodo preverja ESLint (`npm run lint`).
 - **Splošno:** jasna imena in kratki komentarji pri pomembnih delih kode. Zamik 4 presledki (Java), 2 presledka (JS, JSX, CSS).
+
+## Testiranje
+
+> **Novo:** dodana je mapa [`testiranje/`](testiranje/) s poročilom o testiranju [`porocilo_testiranja.md`](testiranje/porocilo_testiranja.md), enotni testi pa so v mapi `backend/src/test/java`.
+
+Zaledje ima enotne teste (JUnit 5 in Mockito) in integracijske teste (Spring Boot, MockMvc). Testi tečejo na vgrajeni bazi H2, zato PostgreSQL za testiranje ni potreben.
+
+| Testni razred | Kaj testira | Odgovoren |
+|---|---|---|
+| `service/UporabnikServiceTest` | registracija, prijava, zaklep računa, seje in odjava (US3, US4) | Samuel Perovšek |
+| `config/PrijavaInterceptorTest` | dostop do API-ja samo s prijavnim žetonom (US4) | Samuel Perovšek |
+| `service/PregledProracunaTest` | izračun stanja mesečnega proračuna (US1) | Samuel Perovšek |
+| `controller/PrijavaInLastniStroskiTest` | integracijski testi registracije, prijave in lastnih podatkov (US3–US5) | Samuel Perovšek |
+
+Zagon vseh testov (v mapi `backend`):
+
+```bash
+./mvnw test            # Linux / macOS
+.\mvnw.cmd test        # Windows
+```
+
+Podroben opis testov, uporabljenih anotacij in najdenih napak je v [poročilu o testiranju](testiranje/porocilo_testiranja.md).
