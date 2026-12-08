@@ -69,7 +69,7 @@ public class UporabnikService {
         } else if (!VZOREC_EMAILA.matcher(email).matches()) {
             napake.put("email", "E-poštni naslov ni veljaven");
         }
-        if (geslo.isEmpty()) {
+        if (geslo.isBlank()) {
             napake.put("geslo", "Geslo je obvezno");
         } else if (geslo.length() < 8) {
             napake.put("geslo", "Geslo mora imeti vsaj 8 znakov");
@@ -98,7 +98,7 @@ public class UporabnikService {
     public PrijavaOdgovor prijavi(PrijavaZahteva zahteva) {
         String vnos = obrezi(zahteva.uporabniskoImeAliEmail());
         String geslo = zahteva.geslo() == null ? "" : zahteva.geslo();
-        if (vnos.isEmpty() || geslo.isEmpty()) {
+        if (vnos.isEmpty() || geslo.isBlank()) {
             throw new NeveljavniPodatkiException(Map.of("prijava", "Vnesite uporabniško ime in geslo"));
         }
 

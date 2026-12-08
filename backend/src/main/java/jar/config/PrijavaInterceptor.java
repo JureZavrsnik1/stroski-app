@@ -42,7 +42,7 @@ public class PrijavaInterceptor implements HandlerInterceptor {
 
     public static String zetonIzZahteve(HttpServletRequest zahteva) {
         String glava = zahteva.getHeader("Authorization");
-        if (glava != null && glava.startsWith("Bearer ")) {
+        if (glava != null && glava.regionMatches(true, 0, "Bearer ", 0, "Bearer ".length())) {
             return glava.substring("Bearer ".length()).trim();
         }
         return null;
