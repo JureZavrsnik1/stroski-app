@@ -341,7 +341,7 @@ stroski-app/
 │   │       └── application.properties   povezava z bazo in nastavitve
 │   └── src/test/java/jar/           NOVO: enotni in integracijski testi zaledja
 │       ├── config/                  PrijavaInterceptorTest
-│       ├── controller/              PrijavaInLastniStroskiTest
+│       ├── controller/              KategorijaControllerTest, PrijavaInLastniStroskiTest
 │       └── service/                 UporabnikServiceTest, PregledProracunaTest
 ├── frontend/                        React uporabniški vmesnik
 │   ├── package.json                 odvisnosti in skripte
@@ -463,6 +463,7 @@ Zaledje ima enotne teste (JUnit 5 in Mockito) in integracijske teste (Spring Boo
 | `service/UporabnikServiceTest` | registracija, prijava, zaklep računa, seje in odjava (US3, US4) | Samuel Perovšek |
 | `config/PrijavaInterceptorTest` | dostop do API-ja samo s prijavnim žetonom (US4) | Samuel Perovšek |
 | `service/PregledProracunaTest` | izračun stanja mesečnega proračuna (US1) | Samuel Perovšek |
+| `controller/KategorijaControllerTest` | urejanje in brisanje kategorij, omejitev na administratorja (US6a, US6b) | Jure Završnik |
 | `controller/PrijavaInLastniStroskiTest` | integracijski testi registracije, prijave in lastnih podatkov (US3–US5) | Samuel Perovšek |
 
 Zagon vseh testov (v mapi `backend`):
