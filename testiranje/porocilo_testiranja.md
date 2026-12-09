@@ -7,7 +7,7 @@ Poročilo opisuje enotne (unit) teste zaledja aplikacije Stroški App, ki smo ji
 | Član | Funkcionalnost | Testni razredi |
 |---|---|---|
 | Samuel Perovšek | Registracija, prijava in odjava (US3, US4) | `UporabnikServiceTest`, `PrijavaInterceptorTest` |
-| Jure Završnik | Upravljanje kategorij (US6a, US6b) | *(dopolni Jure)* |
+| Jure Završnik | Upravljanje kategorij (US6a, US6b) | `KategorijaControllerTest` |
 
 ## Orodja in zagon
 
@@ -42,6 +42,7 @@ backend/src/test/java/jar/
 │   ├── UporabnikServiceTest.java        registracija, prijava, zaklep računa, seje (US3, US4)
 │   └── PregledProracunaTest.java        izračun stanja proračuna (US1, že obstoječi testi)
 ├── controller/
+│   ├── KategorijaControllerTest.java    urejanje in brisanje kategorij (US6a, US6b)
 │   └── PrijavaInLastniStroskiTest.java  integracijski testi API-ja (US3–US5, že obstoječi testi)
 └── BackendApplicationTests.java         preveri, da se aplikacija zažene
 ```
@@ -120,7 +121,19 @@ Registracija in prijava varujeta podatke vseh uporabnikov. Napaka v teh delih la
 
 ## Opis testov – Jure Završnik (upravljanje kategorij)
 
-*(dopolni Jure)*
+Testiran je razred `KategorijaController`, ki izvaja urejanje (US6a) in brisanje (US6b) kategorij. Repozitorija (`KategorijaRepository`, `StrosekRepository`) sta nadomeščena z Mockito mocki, zato testi ne potrebujejo baze. Pred vsakim testom se ustvarijo nov kontroler, administrator in navaden uporabnik. Skupaj je **7 testov** v razredu `KategorijaControllerTest`. Uporabljene so anotacije `@Test`, `@BeforeEach` in `@DisplayName`.
+
+| Test | Vrsta | Kaj preverja |
+|---|---|---|
+| Administrator uspešno preimenuje kategorijo (200) | pozitiven | Novo ime se shrani, presledki na začetku in koncu se odstranijo. |
+| Prazno ime kategorije vrne 400 | negativen | Ime iz samih presledkov vrne sporočilo »Ime kategorije ne sme biti prazno«, `save` se ne kliče. |
+| Navaden uporabnik ne more urejati kategorije (403) | negativen | Uporabnik z vlogo UPORABNIK je zavrnjen, `save` se ne kliče. |
+| Urejanje neobstoječe kategorije (404) | negativen | Kategorija z neznanim id vrne 404, `save` se ne kliče. |
+| Administrator izbriše neuporabljeno kategorijo (204) | pozitiven | Kategorija brez stroškov se izbriše (`deleteById` je poklican). |
+| Kategorije, ki jo uporablja strošek, ni mogoče izbrisati (409) | negativen | Vrne sporočilo »Kategorije ni mogoče izbrisati, ker jo uporabljajo stroški«, `deleteById` se ne kliče. |
+| Navaden uporabnik ne more brisati kategorije (403) | negativen | Uporabnik z vlogo UPORABNIK je zavrnjen, `deleteById` se ne kliče. |
+
+**Zakaj so ti testi pomembni:** kategorije so skupne vsem uporabnikom, zato bi napaka pri omejitvi na administratorja omogočila, da navaden uporabnik preimenuje ali izbriše kategorije vseh. Pravilo, da se uporabljena kategorija ne sme izbrisati, varuje stroške pred izgubo povezave s kategorijo. Testi z `verify(..., never())` dokazujejo, da se pri zavrnjeni zahtevi v bazo ne zapiše nič.
 
 ## Analiza uspešnosti testov
 
@@ -139,6 +152,11 @@ Po popravkih se vsi testi zaledja uspešno izvedejo:
 | `UporabnikServiceTest` | 32 | 32 |
 | `PrijavaInterceptorTest` | 10 | 10 |
 | `PregledProracunaTest` | 9 | 9 |
+| `KategorijaControllerTest` | 7 | 7 |
 | `PrijavaInLastniStroskiTest` | 7 | 7 |
 | `BackendApplicationTests` | 1 | 1 |
-| **Skupaj** | **59** | **59** |
+| **Skupaj** | **66** | **66** |
+
+### Analiza testov za upravljanje kategorij (Jure Završnik)
+
+Vseh 7 testov za `KategorijaController` je uspelo že ob prvem zagonu, zato s temi testi ni bilo odkritih napak v kodi. Pri prvem poskusu zagona testi niso bili najdeni, ker je bila datoteka po pomoti shranjena s končnico `.jav` namesto `.java`. To je bila napaka pri poimenovanju, ne v kodi. Po preimenovanju so vsi testi uspešni. Pravilnost kode je bila pred tem preverjena tudi ročno s klici API in v uporabniškem vmesniku (glej `docs/user-stories_v2.md`).
