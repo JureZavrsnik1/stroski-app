@@ -68,9 +68,11 @@ public class StatistikaController {
     public List<PorabaMeseca> poMesecih(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate od,
             @RequestParam(name = "do", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate doDatuma,
+            @RequestParam(required = false) Long kategorijaId,
             @Parameter(hidden = true) @RequestAttribute(PrijavaInterceptor.PRIJAVLJEN_UPORABNIK) Uporabnik uporabnik) {
         Obdobje obdobje = new Obdobje(od, doDatuma);
-        List<Object[]> vrstice = strosekRepository.porabaPoMesecih(uporabnik.getId(), obdobje.od(), obdobje.doDatuma());
+        List<Object[]> vrstice = strosekRepository.porabaPoMesecih(
+                uporabnik.getId(), obdobje.od(), obdobje.doDatuma(), kategorijaId);
         return IzracunStatistike.poMesecih(obdobje, vrstice);
     }
 
