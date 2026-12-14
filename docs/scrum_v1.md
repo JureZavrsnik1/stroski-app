@@ -161,7 +161,7 @@ Vsi endpointi so v `StatistikaController` na `/api/statistika` in zahtevajo prij
 |---|---|---|
 | `GET /api/statistika/povzetek?od&do` | T1 | `{ od, do, skupaj, steviloStroskov, povprecjeNaDan }` |
 | `GET /api/statistika/kategorije?od&do` | T2 | `[{ kategorijaId, kategorija, znesek, delez }]`, razvrščeno od največjega zneska |
-| `GET /api/statistika/meseci?od&do&kategorijaId` | T3 | `[{ mesec, znesek, sprememba }]`, vsak mesec v obdobju; `sprememba` je `null` za prvi mesec in ko je prejšnji mesec 0 |
+| `GET /api/statistika/po-mesecih?od&do&kategorijaId` | T3 | `[{ leto, mesec, skupaj, sprememba }]`, vsak mesec v obdobju (tudi mesec brez stroškov z 0); `kategorijaId` je neobvezen; `sprememba` je `null` za prvi mesec in ko je prejšnji mesec 0 |
 
 **Skupno preverjanje obdobja (T4):** razred `Obdobje` (record) ob ustvarjanju preveri datuma in vrže `NeveljavnoObdobjeException`. `StatistikaController` jo pretvori v `400 { "napaka": "…" }`:
 - manjkajoč datum → »Začetni in končni datum sta obvezna«,
@@ -171,17 +171,18 @@ Vsi endpointi so v `StatistikaController` na `/api/statistika` in zahtevajo prij
 **Izračuni:** razred `IzracunStatistike` vsebuje izračune brez dostopa do baze, zato jih je mogoče enotno testirati:
 - `povzetek` (T1): povprečje na dan = skupaj / število dni v obdobju (`Obdobje.steviloDni()`), zaokroženo na 2 decimalki,
 - deleži po kategorijah (T2): delež = znesek / skupaj × 100, zaokrožen na 1 decimalko,
-- sprememba po mesecih (T3): (znesek − prejšnji) / prejšnji × 100.
+- sprememba po mesecih (T3): (znesek − prejšnji) / prejšnji × 100, zaokrožena na 1 decimalko.
 
 **Poizvedbe:** `StrosekRepository.povzetekObdobja` (T1) vrne vsoto in število stroškov uporabnika v obdobju. T2 ponovno uporabi `porabaPoKategorijah`, T3 doda poizvedbo za vsote po mesecih. Vse poizvedbe filtrirajo po id prijavljenega uporabnika (AC7).
 
-**Testi:** `ObdobjeTest`, `IzracunStatistikeTest` (enotni testi izračunov) in `StatistikaControllerTest` (integracijski testi z bazo H2: meje obdobja, lastni podatki, prazno in neveljavno obdobje, brez prijave).
+**Testi:** `ObdobjeTest`, `IzracunStatistikeTest` (enotni testi izračunov), `PorabaPoMesecihTest` (enotni testi porabe po mesecih in spremembe v %) in `StatistikaControllerTest` (integracijski testi z bazo H2: meje obdobja, lastni podatki, prazno in neveljavno obdobje, brez prijave).
 
 ### Čelni del
 
 - `Zavihki.jsx`: zavihka »Stroški« in »Statistika«. Obstoječa stran s stroški (`App.jsx`) ostane nespremenjena.
 - `Statistika.jsx` (T4, T5): izbira obdobja (ta mesec, zadnji 3 meseci, to leto, poljubno), kartice povzetka, sporočilo za prazno obdobje in prikaz napake strežnika. Izbrano obdobje poda grafoma.
-- Graf po kategorijah (T6) in graf po mesecih z izbiro kategorije (T7) s knjižnico Recharts.
+- Graf po mesecih (T7): komponenta `PorabaPoMesecih.jsx` s stolpci iz navadnih HTML/CSS elementov (brez knjižnice), z izbirnikom kategorije in prikazom spremembe v %.
+- Graf po kategorijah (T6): naj opiše Anže.
 - `oblika.js`: skupne funkcije za prikaz zneskov (`evri`), datumov (`prikazDatuma`) in izračun obdobij (`obdobjeZaIzbiro`).
 
 ## Potek sprinta
