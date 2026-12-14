@@ -1,0 +1,30 @@
+.zavihki {
+  max-width: 900px;
+  margin: 16px auto 0;
+  padding: 0 16px;
+  display: flex;
+  gap: 8px;
+}
+
+.zavihki button.aktiven {
+  background: #2563eb;
+  color: white;
+}
+
+.obdobje-statistike {
+  color: #555;
+  font-size: 14px;
+}
+
+.kartica-statistike {
+  background: white;
+  padding: 16px;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 16px;
+}
+
+.kartica-statistike h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
