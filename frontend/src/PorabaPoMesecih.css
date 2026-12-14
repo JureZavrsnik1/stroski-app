@@ -1,0 +1,18 @@
+.izbira-kategorije {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.sprememba-stolpca {
+  font-size: 0.75rem;
+}
+
+.sprememba-gor {
+  color: #d64545;
+}
+
+.sprememba-dol {
+  color: #2e9e5b;
+}

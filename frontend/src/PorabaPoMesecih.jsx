@@ -1,18 +1,55 @@
 import { useEffect, useState } from "react";
 import { API, apiFetch } from "./api";
 import { evri } from "./oblika";
+import "./PorabaPoMesecih.css";
 
 const IMENA_MESECEV = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"];
 
-// Stolpčni graf porabe po mesecih za izbrano obdobje (US7-T7)
+// Sprememba glede na prejšnji mesec, npr. "+50,0 %"; "–" če je ni mogoče izračunati
+function prikazSpremembe(sprememba) {
+  if (sprememba === null) return "–";
+  const predznak = sprememba > 0 ? "+" : "";
+  const vrednost = sprememba.toLocaleString("sl-SI", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return `${predznak}${vrednost} %`;
+}
+
+// Razred za barvo spremembe: več porabe = rdeče, manj = zeleno
+function razredSpremembe(sprememba) {
+  if (sprememba === null || sprememba === 0) return "";
+  return sprememba > 0 ? "sprememba-gor" : "sprememba-dol";
+}
+
+// Stolpčni graf porabe po mesecih za izbrano obdobje in kategorijo (US7-T7)
 function PorabaPoMesecih({ obdobje }) {
+  const [kategorije, setKategorije] = useState([]);
+  const [izbranaKategorija, setIzbranaKategorija] = useState(""); // "" = vse kategorije
   const [meseci, setMeseci] = useState([]);
   const [napaka, setNapaka] = useState("");
 
-  // Ko se obdobje spremeni, znova naložimo porabo po mesecih
+  // Seznam kategorij za izbirnik naložimo enkrat
   useEffect(() => {
     let aktivno = true;
-    apiFetch(`${API}/statistika/po-mesecih?od=${obdobje.od}&do=${obdobje.do}`)
+    apiFetch(`${API}/kategorija`)
+      .then((odgovor) => odgovor.json())
+      .then((seznam) => {
+        if (aktivno) setKategorije(seznam);
+      })
+      .catch(() => {
+        if (aktivno) setKategorije([]);
+      });
+    return () => {
+      aktivno = false;
+    };
+  }, []);
+
+  // Ko se spremeni obdobje ali kategorija, znova naložimo porabo po mesecih
+  useEffect(() => {
+    let aktivno = true;
+    let naslov = `${API}/statistika/po-mesecih?od=${obdobje.od}&do=${obdobje.do}`;
+    if (izbranaKategorija !== "") {
+      naslov += `&kategorijaId=${izbranaKategorija}`;
+    }
+    apiFetch(naslov)
       .then(async (odgovor) => {
         const telo = await odgovor.json().catch(() => ({}));
         if (!aktivno) return;
@@ -33,7 +70,7 @@ function PorabaPoMesecih({ obdobje }) {
     return () => {
       aktivno = false;
     };
-  }, [obdobje]);
+  }, [obdobje, izbranaKategorija]);
 
   // Najvišji stolpec ima 100 % višine, ostali so sorazmerni z njim
   const najvecjaPoraba = Math.max(...meseci.map((mesec) => mesec.skupaj), 0);
@@ -41,6 +78,19 @@ function PorabaPoMesecih({ obdobje }) {
   return (
     <section className="kartica-statistike statistika-meseci">
       <h3>Poraba po mesecih</h3>
+
+      <label className="izbira-kategorije">
+        Kategorija
+        <select value={izbranaKategorija} onChange={(e) => setIzbranaKategorija(e.target.value)}>
+          <option value="">Vse kategorije</option>
+          {kategorije.map((kategorija) => (
+            <option key={kategorija.id} value={kategorija.id}>
+              {kategorija.naziv}
+            </option>
+          ))}
+        </select>
+      </label>
+
       {napaka && <p className="napaka">{napaka}</p>}
 
       <div className="graf-meseci">
@@ -56,6 +106,9 @@ function PorabaPoMesecih({ obdobje }) {
                 {IMENA_MESECEV[mesec.mesec - 1]} {mesec.leto}
               </span>
               <span className="vrednost-stolpca">{evri(mesec.skupaj)}</span>
+              <span className={`sprememba-stolpca ${razredSpremembe(mesec.sprememba)}`}>
+                {prikazSpremembe(mesec.sprememba)}
+              </span>
             </div>
           );
         })}
