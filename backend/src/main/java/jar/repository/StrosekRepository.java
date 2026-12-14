@@ -37,6 +37,16 @@ public interface StrosekRepository extends JpaRepository<Strosek, Long> {
                                    @Param("od") LocalDate od,
                                    @Param("doDatuma") LocalDate doDatuma);
 
+    // Seštevek porabe po mesecih za uporabnika v danem obdobju
+    @Query("SELECT YEAR(s.datum), MONTH(s.datum), SUM(s.znesek) FROM Strosek s " +
+           "WHERE s.uporabnik.id = :uporabnikId " +
+           "AND s.datum BETWEEN :od AND :doDatuma " +
+           "GROUP BY YEAR(s.datum), MONTH(s.datum) " +
+           "ORDER BY YEAR(s.datum), MONTH(s.datum)")
+    List<Object[]> porabaPoMesecih(@Param("uporabnikId") Long uporabnikId,
+                                   @Param("od") LocalDate od,
+                                   @Param("doDatuma") LocalDate doDatuma);
+
     List<Strosek> findAllByUporabnikId(Long uporabnikId);
 
     Optional<Strosek> findByIdAndUporabnikId(Long id, Long uporabnikId);

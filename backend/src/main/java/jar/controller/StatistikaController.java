@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jar.config.PrijavaInterceptor;
+import jar.dto.PorabaMeseca;
 import jar.dto.PovzetekStatistike;
 import jar.model.Uporabnik;
 import jar.repository.KategorijaRepository;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -55,6 +57,21 @@ public class StatistikaController {
         double skupaj = ((Number) vrstica[0]).doubleValue();
         long stevilo = ((Number) vrstica[1]).longValue();
         return IzracunStatistike.povzetek(obdobje, skupaj, stevilo);
+    }
+
+    @Operation(summary = "Poraba po mesecih",
+               description = "Vrne porabo prijavljenega uporabnika za vsak mesec v obdobju. "
+                       + "Mesec brez stroškov ima znesek 0. Obe meji obdobja sta vključeni.")
+    @ApiResponse(responseCode = "200", description = "Poraba po mesecih, urejena po času")
+    @ApiResponse(responseCode = "400", description = "Manjkajoč ali neveljaven datum ali začetni datum po končnem")
+    @GetMapping("/po-mesecih")
+    public List<PorabaMeseca> poMesecih(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate od,
+            @RequestParam(name = "do", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate doDatuma,
+            @Parameter(hidden = true) @RequestAttribute(PrijavaInterceptor.PRIJAVLJEN_UPORABNIK) Uporabnik uporabnik) {
+        Obdobje obdobje = new Obdobje(od, doDatuma);
+        List<Object[]> vrstice = strosekRepository.porabaPoMesecih(uporabnik.getId(), obdobje.od(), obdobje.doDatuma());
+        return IzracunStatistike.poMesecih(obdobje, vrstice);
     }
 
     @ExceptionHandler(NeveljavnoObdobjeException.class)
