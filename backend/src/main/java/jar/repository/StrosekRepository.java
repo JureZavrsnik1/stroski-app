@@ -1,15 +1,16 @@
 package jar.repository;
 
-import jar.model.Strosek;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Optional;
+import jar.model.Strosek;
 
 public interface StrosekRepository extends JpaRepository<Strosek, Long> {
 
@@ -23,10 +24,10 @@ public interface StrosekRepository extends JpaRepository<Strosek, Long> {
                          @Param("kategorijaId") Long kategorijaId,
                          Pageable pageable);
 
-    @Query("SELECT s.kategorija.id, SUM(s.znesek) FROM Strosek s " +
+    @Query("SELECT s.kategorija.id, s.kategorija.naziv, SUM(s.znesek) FROM Strosek s " +
            "WHERE s.uporabnik.id = :uporabnikId " +
            "AND s.datum BETWEEN :od AND :doDatuma AND s.kategorija IS NOT NULL " +
-           "GROUP BY s.kategorija.id")
+           "GROUP BY s.kategorija.id, s.kategorija.naziv")
     List<Object[]> porabaPoKategorijah(@Param("uporabnikId") Long uporabnikId,
                                        @Param("od") LocalDate od,
                                        @Param("doDatuma") LocalDate doDatuma);

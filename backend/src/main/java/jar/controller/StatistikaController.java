@@ -1,18 +1,9 @@
 package jar.controller;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import jar.config.PrijavaInterceptor;
-import jar.dto.PorabaMeseca;
-import jar.dto.PovzetekStatistike;
-import jar.model.Uporabnik;
-import jar.repository.KategorijaRepository;
-import jar.repository.StrosekRepository;
-import jar.service.IzracunStatistike;
-import jar.service.NeveljavnoObdobjeException;
-import jar.service.Obdobje;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -23,9 +14,20 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jar.config.PrijavaInterceptor;
+import jar.dto.PorabaKategorije;
+import jar.dto.PorabaMeseca;
+import jar.dto.PovzetekStatistike;
+import jar.model.Uporabnik;
+import jar.repository.KategorijaRepository;
+import jar.repository.StrosekRepository;
+import jar.service.IzracunStatistike;
+import jar.service.NeveljavnoObdobjeException;
+import jar.service.Obdobje;
 
 @RestController
 @RequestMapping("/api/statistika")
@@ -75,6 +77,22 @@ public class StatistikaController {
                 uporabnik.getId(), obdobje.od(), obdobje.doDatuma(), kategorijaId);
         return IzracunStatistike.poMesecih(obdobje, vrstice);
     }
+
+    @Operation(summary = "Poraba po kategorijah",
+           description = "Vrne porabo prijavljenega uporabnika po kategorijah za obdobje, "
+                   + "razvrščeno od največjega do najmanjšega zneska. Obe meji obdobja sta vključeni.")
+    @ApiResponse(responseCode = "200", description = "Poraba po kategorijah, urejena padajoče po znesku")
+    @ApiResponse(responseCode = "400", description = "Manjkajoč ali neveljaven datum ali začetni datum po končnem")
+    @GetMapping("/kategorije")
+    public List<PorabaKategorije> poKategorijah(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate od,
+            @RequestParam(name = "do", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate doDatuma,
+            @Parameter(hidden = true) @RequestAttribute(PrijavaInterceptor.PRIJAVLJEN_UPORABNIK) Uporabnik uporabnik) {
+    Obdobje obdobje = new Obdobje(od, doDatuma);
+    List<Object[]> vrstice = strosekRepository.porabaPoKategorijah(
+            uporabnik.getId(), obdobje.od(), obdobje.doDatuma());
+    return IzracunStatistike.poKategorijah(vrstice);
+}
 
     @ExceptionHandler(NeveljavnoObdobjeException.class)
     public ResponseEntity<Map<String, String>> neveljavnoObdobje(NeveljavnoObdobjeException napaka) {
