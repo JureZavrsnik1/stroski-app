@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { API, apiFetch } from "./api";
 import { evri, obdobjeZaIzbiro, prikazDatuma } from "./oblika";
+import PorabaPoMesecih from "./PorabaPoMesecih";
 
 const IZBIRE = [
   { id: "mesec", naziv: "Ta mesec" },
@@ -116,9 +117,7 @@ function Statistika() {
                 <h3>Poraba po kategorijah</h3>
               </section>
 
-              <section className="kartica-statistike statistika-meseci">
-                <h3>Poraba po mesecih</h3>
-              </section>
+              <PorabaPoMesecih obdobje={obdobje} />
             </>
           ) : (
             <p className="prazno-obdobje">V izbranem obdobju ni stroškov</p>
