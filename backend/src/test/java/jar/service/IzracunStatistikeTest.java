@@ -1,16 +1,19 @@
 package jar.service;
 
-import jar.dto.PovzetekStatistike;
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import java.time.LocalDate;
-
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import jar.dto.PorabaKategorije;
+import jar.dto.PovzetekStatistike;
 
 @DisplayName("IzracunStatistike – izračuni statistike porabe (US7)")
 class IzracunStatistikeTest {
@@ -59,6 +62,78 @@ class IzracunStatistikeTest {
             Obdobje obdobje = new Obdobje(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, dni));
 
             assertEquals(pricakovano, IzracunStatistike.povzetek(obdobje, skupaj, 1).povprecjeNaDan());
+        }
+    }
+
+    @Nested
+    @DisplayName("Poraba po kategorijah")
+    class PoKategorijah {
+
+        @Test
+        @DisplayName("Prazno obdobje vrne prazen seznam")
+        void praznoObdobje() {
+            List<PorabaKategorije> rezultat = IzracunStatistike.poKategorijah(List.of());
+            assertTrue(rezultat.isEmpty());
+        }
+
+        @Test
+        @DisplayName("Null vhod vrne prazen seznam")
+        void nullVhod() {
+            List<PorabaKategorije> rezultat = IzracunStatistike.poKategorijah(null);
+            assertTrue(rezultat.isEmpty());
+        }
+
+        @Test
+        @DisplayName("Razvrsti padajoče po znesku in izračuna deleže")
+        void razvrstiInIzracunaDelez() {
+            List<Object[]> vrstice = List.of(
+                    new Object[]{1L, "Hrana", 210.50},
+                    new Object[]{3L, "Prevoz", 98.00},
+                    new Object[]{2L, "Zabava", 203.50}
+            );
+
+            List<PorabaKategorije> rezultat = IzracunStatistike.poKategorijah(vrstice);
+
+            assertAll(
+                    () -> assertEquals(3, rezultat.size()),
+                    () -> assertEquals("Hrana", rezultat.get(0).kategorija()),
+                    () -> assertEquals("Zabava", rezultat.get(1).kategorija()),
+                    () -> assertEquals("Prevoz", rezultat.get(2).kategorija()),
+                    () -> assertEquals(41.1, rezultat.get(0).delez(), 0.05)
+            );
+        }
+
+        @Test
+        @DisplayName("Deleži se seštejejo v ~100 %")
+        void deleziVsotaOkoli100() {
+            List<Object[]> vrstice = List.of(
+                    new Object[]{1L, "Hrana", 210.50},
+                    new Object[]{2L, "Zabava", 203.50},
+                    new Object[]{3L, "Prevoz", 98.00}
+            );
+
+            List<PorabaKategorije> rezultat = IzracunStatistike.poKategorijah(vrstice);
+            double vsota = rezultat.stream().mapToDouble(PorabaKategorije::delez).sum();
+
+            assertEquals(100.0, vsota, 0.2);
+        }
+
+        @Test
+        @DisplayName("Delež je zaokrožen na eno decimalko")
+        void zaokrozevanjeNaEnoDecimalko() {
+            List<Object[]> vrstice = List.of(
+                    new Object[]{1L, "A", 1.0},
+                    new Object[]{2L, "B", 1.0},
+                    new Object[]{3L, "C", 1.0}
+            );
+
+            List<PorabaKategorije> rezultat = IzracunStatistike.poKategorijah(vrstice);
+
+            assertAll(
+                    () -> assertEquals(33.3, rezultat.get(0).delez(), 0.05),
+                    () -> assertEquals(33.3, rezultat.get(1).delez(), 0.05),
+                    () -> assertEquals(33.3, rezultat.get(2).delez(), 0.05)
+            );
         }
     }
 }

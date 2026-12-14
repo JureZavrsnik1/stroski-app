@@ -1,13 +1,15 @@
 package jar.service;
 
-import jar.dto.PorabaMeseca;
-import jar.dto.PovzetekStatistike;
-
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import jar.dto.PorabaKategorije;
+import jar.dto.PorabaMeseca;
+import jar.dto.PovzetekStatistike;
+
 
 public final class IzracunStatistike {
 
@@ -50,6 +52,30 @@ public final class IzracunStatistike {
         }
         return rezultat;
     }
+
+    public static List<PorabaKategorije> poKategorijah(List<Object[]> vrstice) {
+    if (vrstice == null || vrstice.isEmpty()) {
+        return List.of();
+    }
+
+    double skupaj = 0;
+    for (Object[] v : vrstice) {
+        skupaj += ((Number) v[2]).doubleValue();
+    }
+
+    List<PorabaKategorije> rezultat = new ArrayList<>();
+    for (Object[] v : vrstice) {
+        Long id = ((Number) v[0]).longValue();
+        String naziv = (String) v[1];
+        double znesek = ((Number) v[2]).doubleValue();
+        double delez = skupaj == 0 ? 0 : Math.round((znesek / skupaj * 100) * 10.0) / 10.0;
+        rezultat.add(new PorabaKategorije(id, naziv, znesek, delez));
+    }
+
+    rezultat.sort((a, b) -> Double.compare(b.znesek(), a.znesek()));
+    return rezultat;
+    }
+
 
     static double zaokrozi(double znesek) {
         return Math.round(znesek * 100) / 100.0;
