@@ -79,7 +79,7 @@ class IzracunStatistikeTest {
         @Test
         @DisplayName("Null vhod vrne prazen seznam")
         void nullVhod() {
-            List<PorabaKategorije> rezultat = IzracunStatistike.poKategorijah(null);
+            List<PorabaKategorije> rezultat = IzracunStatistike.poKategorijah(null); 
             assertTrue(rezultat.isEmpty());
         }
 
