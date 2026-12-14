@@ -47,4 +47,16 @@ class ObdobjeTest {
 
         assertEquals(Obdobje.NAPAKA_MANJKA, napaka.getMessage());
     }
+
+    @Test
+    @DisplayName("Število dni vključuje obe meji obdobja")
+    void steviloDniDecember() {
+        assertEquals(31, new Obdobje(PRVI_DECEMBER, ZADNJI_DECEMBER).steviloDni());
+    }
+
+    @Test
+    @DisplayName("Obdobje enega dne ima 1 dan")
+    void steviloDniEnDan() {
+        assertEquals(1, new Obdobje(PRVI_DECEMBER, PRVI_DECEMBER).steviloDni());
+    }
 }

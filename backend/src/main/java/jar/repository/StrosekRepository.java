@@ -31,6 +31,12 @@ public interface StrosekRepository extends JpaRepository<Strosek, Long> {
                                        @Param("od") LocalDate od,
                                        @Param("doDatuma") LocalDate doDatuma);
 
+    @Query("SELECT COALESCE(SUM(s.znesek), 0), COUNT(s) FROM Strosek s " +
+           "WHERE s.uporabnik.id = :uporabnikId AND s.datum BETWEEN :od AND :doDatuma")
+    List<Object[]> povzetekObdobja(@Param("uporabnikId") Long uporabnikId,
+                                   @Param("od") LocalDate od,
+                                   @Param("doDatuma") LocalDate doDatuma);
+
     List<Strosek> findAllByUporabnikId(Long uporabnikId);
 
     Optional<Strosek> findByIdAndUporabnikId(Long id, Long uporabnikId);

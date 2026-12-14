@@ -1,6 +1,7 @@
 package jar.service;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 public record Obdobje(LocalDate od, LocalDate doDatuma) {
 
@@ -14,5 +15,9 @@ public record Obdobje(LocalDate od, LocalDate doDatuma) {
         if (od.isAfter(doDatuma)) {
             throw new NeveljavnoObdobjeException(NAPAKA_OBDOBJE);
         }
+    }
+
+    public long steviloDni() {
+        return ChronoUnit.DAYS.between(od, doDatuma) + 1;
     }
 }
