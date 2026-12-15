@@ -218,6 +218,37 @@ classDiagram
         PREKORACEN
         BREZ_PRORACUNA
     }
+    class StatistikaController {
+        -StrosekRepository strosekRepository
+        -KategorijaRepository kategorijaRepository
+        +povzetek(od: LocalDate, doDatuma: LocalDate, uporabnik: Uporabnik) PovzetekStatistike
+        +poMesecih(od: LocalDate, doDatuma: LocalDate, kategorijaId: Long, uporabnik: Uporabnik) List~PorabaMeseca~
+        +poKategorijah(od: LocalDate, doDatuma: LocalDate, uporabnik: Uporabnik) List~PorabaKategorije~
+        +neveljavnoObdobje(napaka: NeveljavnoObdobjeException) ResponseEntity~Map~
+        +napacnaOblikaDatuma() ResponseEntity~Map~
+    }
+    class PovzetekStatistike {
+        <<record>>
+        +od: LocalDate
+        +doDatuma: LocalDate
+        +skupaj: double
+        +steviloStroskov: long
+        +povprecjeNaDan: double
+    }
+    class PorabaMeseca {
+        <<record>>
+        +leto: int
+        +mesec: int
+        +skupaj: double
+        +sprememba: Double
+    }
+    class PorabaKategorije {
+        <<record>>
+        +kategorijaId: Long
+        +kategorija: String
+        +znesek: double
+        +delez: double
+    }
 
     StrosekController ..> Strosek : uporablja
     Uporabnik <|-- Administrator
@@ -240,6 +271,11 @@ classDiagram
     UporabnikService ..> Uporabnik : upravlja
     UporabnikService ..> Seja : ustvari
     UporabnikService ..> PrijavaOdgovor : ustvari
+    StatistikaController ..> PovzetekStatistike : ustvari
+    StatistikaController ..> PorabaMeseca : ustvari
+    StatistikaController ..> PorabaKategorije : ustvari
+    StatistikaController ..> Strosek : uporablja
+    StatistikaController ..> Kategorija : uporablja
 ```
 
 Diagram prikazuje strukturo aplikacije skupaj z vsemi funkcionalnostmi iz primerov uporabe (registracija, prijava, upravljanje kategorij, pregled porabe). Mesečni proračun po kategorijah (US1), registracija in prijava (US3, US4) ter lastni stroški in proračuni uporabnika (US5) so implementirani.
@@ -263,6 +299,10 @@ Diagram prikazuje strukturo aplikacije skupaj z vsemi funkcionalnostmi iz primer
 - **AuthController** – REST krmilnik `/api/auth` za registracijo, prijavo, odjavo in podatke prijavljenega uporabnika.
 - **PrijavaInterceptor** – pred vsako zahtevo na `/api/**` (razen registracije in prijave) preveri žeton v glavi `Authorization` in prijavljenega uporabnika posreduje krmilnikom.
 - **RegistracijaZahteva**, **PrijavaZahteva**, **PrijavaOdgovor** – podatkovni objekti (record) za telo zahtev registracije in prijave ter odgovor s prijavnim žetonom.
+- **StatistikaController** - REST krmilnik `api/statistika` za statistiko porabe. Povzetek obdobja, porabo po mesecih in porabo po kategorijah z grafom.
+- **PovzetekStatistike** - objekt za odgovor povzetka .
+- **PorabaMeseca** - objekt za eno točko grafa porabe po mesecih.
+- **PorabaKategorije** - objekt za eno vrstico porabe po kategorijah. 
 
 ### Ključne metode
 
@@ -280,6 +320,9 @@ Diagram prikazuje strukturo aplikacije skupaj z vsemi funkcionalnostmi iz primer
 - `odstrani` (ProracunController) – odstrani proračun kategorije.
 - `stanje` (PregledProracuna) – določi stanje proračuna glede na porabo (meja opozorila je 80 %).
 - `vrstica` (PregledProracuna) – izračuna odstotek in preostanek ter ustvari PregledKategorije.
+- `povzetek`, `poMesecih`,`poKategorijah`(IzracunStatistike)- funkcije iz StatistikaController - povzetek porabe za obdobja, poraba po mesecih in poraba po kategorijah.
+- `porabaPoKategorijah`(StrosekRepository) - seštevanje zneskov po kategorijah.
+
 
 ### Povezave med razredi
 
@@ -297,6 +340,7 @@ Stroški App je namenjena posameznikom, ki želijo imeti pregled nad tem, koliko
 - iskanje stroškov po nazivu in filtriranje po kategoriji,
 - paginacija (5 zapisov na stran) in razvrščanje po nazivu, znesku in datumu,
 - izvoz stroškov v CSV (z upoštevanjem iskanja in filtra po kategoriji),
+- statistika porabe,
 - dokumentacija API-ja v Swaggerju.
 
 ## Uporabljene tehnologije
