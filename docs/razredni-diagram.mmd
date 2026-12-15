@@ -123,6 +123,38 @@ classDiagram
         BREZ_PRORACUNA
     }
 
+    class StatistikaController {
+        -StrosekRepository strosekRepository
+        -KategorijaRepository kategorijaRepository
+        +povzetek(od: LocalDate, doDatuma: LocalDate, uporabnik: Uporabnik) PovzetekStatistike
+        +poMesecih(od: LocalDate, doDatuma: LocalDate, kategorijaId: Long, uporabnik: Uporabnik) List~PorabaMeseca~
+        +poKategorijah(od: LocalDate, doDatuma: LocalDate, uporabnik: Uporabnik) List~PorabaKategorije~
+        +neveljavnoObdobje(napaka: NeveljavnoObdobjeException) ResponseEntity~Map~
+        +napacnaOblikaDatuma() ResponseEntity~Map~
+    }
+    class PovzetekStatistike {
+        <<record>>
+        +od: LocalDate
+        +doDatuma: LocalDate
+        +skupaj: double
+        +steviloStroskov: long
+        +povprecjeNaDan: double
+    }
+    class PorabaMeseca {
+        <<record>>
+        +leto: int
+        +mesec: int
+        +skupaj: double
+        +sprememba: Double
+    }
+    class PorabaKategorije {
+        <<record>>
+        +kategorijaId: Long
+        +kategorija: String
+        +znesek: double
+        +delez: double
+    }
+
     StrosekController ..> Strosek : uporablja
     Uporabnik <|-- Administrator
     Strosek "0..*" -- "1" Uporabnik : ima
@@ -144,3 +176,8 @@ classDiagram
     UporabnikService ..> Uporabnik : upravlja
     UporabnikService ..> Seja : ustvari
     UporabnikService ..> PrijavaOdgovor : ustvari
+    StatistikaController ..> PovzetekStatistike : ustvari
+    StatistikaController ..> PorabaMeseca : ustvari
+    StatistikaController ..> PorabaKategorije : ustvari
+    StatistikaController --> StrosekRepository : uporablja
+    StatistikaController --> KategorijaRepository : uporablja
