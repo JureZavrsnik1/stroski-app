@@ -197,7 +197,7 @@ Vsi endpointi so v `StatistikaController` na `/api/statistika` in zahtevajo prij
 - `Zavihki.jsx`: zavihka »Stroški« in »Statistika«. Obstoječa stran s stroški (`App.jsx`) ostane nespremenjena.
 - `Statistika.jsx` (T4, T5): izbira obdobja (ta mesec, zadnji 3 meseci, to leto, poljubno), kartice povzetka, sporočilo za prazno obdobje in prikaz napake strežnika. Izbrano obdobje poda grafoma.
 - Graf po mesecih (T7): komponenta `PorabaPoMesecih.jsx` s stolpci iz navadnih HTML/CSS elementov (brez knjižnice), z izbirnikom kategorije in prikazom spremembe v %.
-- Graf po kategorijah (T6): naj opiše Anže.
+- Graf po kategorijah (T6): Tortni graf prikazuje delež porabe po drugačnih kategorijah. Pod grafom je tudi legenda s stolpci Kategorija, Znesek in delež. Oboje se samo posodobi ob spremembi obdobja in deležev.
 - `oblika.js`: skupne funkcije za prikaz zneskov (`evri`), datumov (`prikazDatuma`) in izračun obdobij (`obdobjeZaIzbiro`).
 
 ## Potek sprinta
