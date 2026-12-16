@@ -92,24 +92,24 @@ Ocena EPIC: Samuel (E1, E2), Jure (E3, P1), Anže (P2)
 | E2.3 Isolated Risk, Assumption, Edge-Case & Constraint Entries | 5     | Izjemni primeri in napake so opredeljeni vsak v svojem AC.                                                      |
 | E2.4 Singular Definitional, Scenario & Relational Statements | 3     | Pri definiciji pride do prekrivanja med AC4 in AC5 v primeru, ko ima obdobje stroške, izbrana kategorija pa ne. |
 | E2.5 Singular Security & Privacy Properties | 5     | Varnostne zahteve so definirane samo v enem AC.                                                                 |
-| E3.1 Verification Criteria & Measurable Outcomes | 4 | Večina AC ima konkreten rezultat: AC6 natančno določa `400` in besedilo napake, AC5 »0« in sporočilo, AC3 prikaz 0 € za mesece brez stroškov. Manj merljivo je pri AC3 (»več mesecev«) in pri AC4, kjer ni zneskov. |
-| E3.2 Verification Scenarios & Validation Methods | 4 | Vsak AC je zapisan kot Given/When/Then, zato je scenarij za test jasen. AC7 ima celo konkreten primer podatkov (»ana« in »bor«). Pri drugih AC niso podani testni podatki ali zneski. |
-| E3.3 Comprehensive Verification Coverage | 3 | AC pokrivajo glavne funkcije, prazno obdobje (AC5), neveljavno obdobje (AC6) in lastne podatke (AC7). Ni pa scenarija za neprijavljenega uporabnika, za izbrano kategorijo brez stroškov in za mejne mesece pri AC3. |
-| E3.4 Verification Completion & Readiness | 2 | Iz AC ni razvidno, kdaj je naloga končana, saj ni določeno, kateri testi morajo biti uspešni. Testi so omenjeni šele v razdelku Podrobnosti implementacije, ne pri kriterijih. |
+| E3.1 Verification Criteria & Measurable Outcomes | 4 | Večina AC ima točen rezultat (AC6: `400` in besedilo napake), pri AC3 in AC4 pa ni konkretnih zneskov. |
+| E3.2 Verification Scenarios & Validation Methods | 4 | Vsak AC je zapisan kot Given/When/Then, AC7 ima konkretna uporabnika, pri drugih AC ni zneskov. |
+| E3.3 Comprehensive Verification Coverage | 3 | Manjka scenarij za neprijavljenega uporabnika in za izbrano kategorijo brez stroškov. |
+| E3.4 Verification Completion & Readiness | 2 | V AC ni določeno, kdaj je naloga končana in kateri testi morajo biti uspešni. |
 
 ### Precise
 
 | Praksa | Ocena | Utemeljitev |
 |---|---|---|
-| P1.1 Declared Assumptions & Dependencies | 3 | AC1 zahteva prijavo, zgodba pove, da US7 ponovno uporabi poizvedbo `porabaPoKategorijah` iz US1. Predpostavke, da kategorije že obstajajo in da stroški pripadajo prijavljenemu uporabniku, pa niso zapisane kot ločena predpostavka. |
-| P1.2 Explicit Constraint & Scope Boundaries | 4 | Obseg je jasen: zgodba pove, da US7 ne vsebuje proračunov (razlika od US1), AC1 določa, da sta obe meji obdobja vključeni. Ni pa določeno, kako se obravnavajo mejni meseci pri AC3 in kolikšno je največje obdobje. |
-| P1.3 Requirement/Task-Level Dependency & Risk Traceability | 4 | Tabela nalog ima stolpec AC, zato je za vsako nalogo (T1–T9) vidno, kateri AC izpolnjuje. Odvisnosti med nalogami so opisane v razdelku Potek sprinta (najprej skelet T4). Tveganja pa niso izrecno navedena. |
-| P1.4 Dependency Verification & Failure-Mode Handling | 2 | Obravnavani sta samo napaka pri obdobju (AC6) in prazno obdobje (AC5). Ni opisano, kaj se zgodi, če uporabnik ni prijavljen, če strežnik ni dosegljiv ali če `kategorijaId` ne obstaja. |
-| P2.1 Functional and User Requirement Coverage | 4 | AC pokrivajo vse funkcije zgodbe: izbiro obdobja (AC1), porabo po kategorijah (AC2), primerjavo mesecev (AC3), izbiro kategorije (AC4), prazno obdobje (AC5), neveljavno obdobje (AC6) in lastne podatke (AC7). Manjka scenarij za neprijavljenega uporabnika. |
-| P2.2 Exceptional Behavior & Scope Definition | 3 | Izjemna primera praznega (AC5) in neveljavnega obdobja (AC6) sta opredeljena. Ni pa določeno, kaj se zgodi z mesecem brez stroškov v izbrani kategoriji (AC4), s kategorijo brez porabe v obdobju (AC2) in z mejnimi meseci (AC3). |
-| P2.3 Technical, Operational & Quality Constraints | 2 | AC določajo samo enoto (€). Zaokroževanje, največje obdobje, hitrost odziva in obnašanje pri veliko stroških niso določeni, zaokroževanje je opisano šele v razdelku Podrobnosti implementacije. |
-| P2.4 Dependency & Delivery Planning | 4 | Naloge T1–T9 imajo oceno (SP), odgovornega člana in povezane AC, vrstni red dela je opisan v razdelku Potek sprinta (najprej skelet T4). Posamezne naloge nimajo datuma zaključka. |
-| P2.5 Specification Completeness Management | 3 | Dokument ima jasno strukturo in ocenjuje svoje pomanjkljivosti (EPIC). Ni pa seznama odprtih vprašanj ali sledenja spremembam kriterijev, razen zgodovine v Gitu. |
+| P1.1 Declared Assumptions & Dependencies | 3 | AC1 zahteva prijavo, ni pa zapisano, da kategorije že obstajajo. |
+| P1.2 Explicit Constraint & Scope Boundaries | 4 | Obe meji obdobja sta vključeni, ni pa določeno, kaj je z mejnim mesecem pri AC3. |
+| P1.3 Requirement/Task-Level Dependency & Risk Traceability | 4 | Tabela nalog ima stolpec AC, tveganja pa niso zapisana. |
+| P1.4 Dependency Verification & Failure-Mode Handling | 2 | Ni opisano, kaj se zgodi, če uporabnik ni prijavljen ali strežnik ne odgovori. |
+| P2.1 Functional and User Requirement Coverage | 4 | AC pokrivajo vse funkcije zgodbe, manjka samo neprijavljen uporabnik. |
+| P2.2 Exceptional Behavior & Scope Definition | 3 | Prazno in neveljavno obdobje sta opredeljena, mesec brez stroškov v izbrani kategoriji (AC4) pa ne. |
+| P2.3 Technical, Operational & Quality Constraints | 2 | AC določajo samo enoto (€), zaokroževanje in največje obdobje nista določena. |
+| P2.4 Dependency & Delivery Planning | 4 | Naloge imajo SP, odgovorne člane in AC, nimajo pa datuma zaključka. |
+| P2.5 Specification Completeness Management | 3 | Dokument je dobro strukturiran, nima pa seznama odprtih vprašanj. |
 
 ### Ugotovitve
 
@@ -197,7 +197,7 @@ Vsi endpointi so v `StatistikaController` na `/api/statistika` in zahtevajo prij
 - `Zavihki.jsx`: zavihka »Stroški« in »Statistika«. Obstoječa stran s stroški (`App.jsx`) ostane nespremenjena.
 - `Statistika.jsx` (T4, T5): izbira obdobja (ta mesec, zadnji 3 meseci, to leto, poljubno), kartice povzetka, sporočilo za prazno obdobje in prikaz napake strežnika. Izbrano obdobje poda grafoma.
 - Graf po mesecih (T7): komponenta `PorabaPoMesecih.jsx` s stolpci iz navadnih HTML/CSS elementov (brez knjižnice), z izbirnikom kategorije in prikazom spremembe v %.
-- Graf po kategorijah (T6): naj opiše Anže.
+- Graf po kategorijah (T6): Tortni graf prikazuje delež porabe po drugačnih kategorijah. Pod grafom je tudi legenda s stolpci Kategorija, Znesek in delež. Oboje se samo posodobi ob spremembi obdobja in deležev.
 - `oblika.js`: skupne funkcije za prikaz zneskov (`evri`), datumov (`prikazDatuma`) in izračun obdobij (`obdobjeZaIzbiro`).
 
 ## Potek sprinta
