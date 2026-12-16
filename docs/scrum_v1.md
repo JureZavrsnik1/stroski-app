@@ -66,42 +66,109 @@
 
 ## Ocena EPIC
 
-Izbrani praksi: Expressive in Precise
+Izbrani dimenziji: Expressive in Precise
 
-Lestvica ocen:
-- **Ustreza** – kriterij izpolnjuje vsa vprašanja, izjemni primeri so pokriti v drugem kriteriju.
-- **Delno ustreza** – kriterij ima manjšo nejasnost (npr. nedoločeno mejo).
-- **Ne ustreza** – manjka opis dogajanja, ki ga brez dodatnih vprašanj ni mogoče implementirati ali testirati.
+Vsako prakso s priložene slike smo ocenili enkrat, za celotno specifikacijo (zgodba in AC1–AC7). Lestvica ocen:
+- **1** – sploh se ne strinjam
+- **2** – ne strinjam se
+- **3** – niti se strinjam niti se ne strinjam
+- **4** – strinjam se
+- **5** – popolnoma se strinjam
+- **–** – praksa za našo specifikacijo ni smiselna
+
+Ocena EPIC: Samuel (E1, E2), Jure (E3, P1), Anže (P2)
 
 ### Expressive
 
-| Kriterij | Ocena         | Utemeljitev                                                                                                                                                                                                                                                                                                                                                                     | Predlog izboljšave                                                                     |
-|---|---------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
-| AC1 – izbira obdobja | Ustreza       | Kriteriji so strogo določeni, zato bi si jih težko kdo razlagal na drugačen način kot so predpostavljeni, kriterij preverja samo porabo, ki je sicer razdeljena na 3 dele: skupna poraba, število stroškov in povprečna poraba na dan, ampak vsi trije dejansko opisujejo isto statistiko, v kriteriju je tudi točno zapisano, da se izpisi prikažejo za našo določeno obdobje. | -                                                                                      |
-| AC2 – poraba po kategorijah | Ustreza       | Uporabljen jezik ni dvoumen, interpretacija kriterija bo torej ostala ista ne glede kdo ga prebere, opisan je prikaz le ene stvari na strani, statistike za določeno obdobje, testiranje je možno z izbiro poljubnih datumov in preverjanjem izpisov, ki jih dobimo na tabeli.                                                                                                   | -                                                                                      |
-| AC3 – primerjava mesecev | Delno ustreza | Časovni okvir na pogled ni dovolj specifičen, več mesecev si lahko nekdo razlaga kot 3 nekdo kot 6+, preverja se le poraba med meseci, gre za eno specifično funkcionalnost na strani, to lahko preprosto testiramo z izbiro več mesecev in pregledom njihovih grafov.                                                                                                          | Časovni okvir bi lahko bil bolje določen, npr. izberemo obdobje od januarja do julija |
-| AC4 – kategorija skozi mesece | Ustreza | Kriterij jasno pove, da graf po izbiri ene kategorije prikaže samo porabo v tej kategoriji po mesecih, zato ni dvoma, kaj se prikaže. Preverimo ga tako, da izberemo kategorijo in primerjamo graf z zneski stroškov, ki so v tej kategoriji. | - |
-| AC5 – prazno obdobje | Delno ustreza | Kriterij jasno pove, da se namesto grafov prikaže sporočilo »V izbranem obdobju ni stroškov«. Nejasno je samo, katere kartice prikažejo 0, saj ni naštet seznam kartic (skupna poraba, število stroškov, povprečje na dan). Preverimo ga tako, da izberemo obdobje brez stroškov in preverimo kartice in sporočilo. | Naštej kartice, ki prikažejo 0 (skupna poraba, število stroškov in povprečje na dan). |
-| AC6 – neveljavno obdobje |               |                                                                                                                                                                                                                                                                                                                                                                                 |                                                                                        |
-| AC7 – lastni podatki |               |                                                                                                                                                                                                                                                                                                                                                                                 |                                                                                        |
+| Praksa | Ocena | Utemeljitev                                                                                                     |
+|---|-------|-----------------------------------------------------------------------------------------------------------------|
+| E1.1 Explicit Clarification-Seeking | 3     | Nejasnosti med AC4 in AC5 niso definirane.                                                                      |
+| E1.2 Quantified / Measurable Requirements | 3     | Pri AC3 in AC4 piše samo, da obdobje obsega več mesecev, kar ni dovolj natančno določeno.                         |
+| E1.3 Bounded Vocabulary & Enumerated Definitions | 4     | AC5 pravi, da kartice prikažejo samo 0, ne pove, katere kartice.                                                  |
+| E1.4 Normative & Structural Consistency | 5     | Oblika je pri vsakem AC enaka.                                                                                  |
+| E1.5 Explicit Scope & Verification Boundaries | 4     | Pri AC3 ni jasno določeno, ali so mejni meseci šteti ali niso.                                                  |
+| E2.1 Atomic Functional & Behavioral Statements | 5     | Zahteve so dobro razdeljene med AC, tako da noben AC nima več kot ene zahteve naenkrat.                         |
+| E2.2 Singular Architecture & Design Facts | 5     | Med AC-ji ne pride do ponavljanja istih tehničnih in oblikovalskih odločitev.                                   |
+| E2.3 Isolated Risk, Assumption, Edge-Case & Constraint Entries | 5     | Izjemni primeri in napake so opredeljeni vsak v svojem AC.                                                      |
+| E2.4 Singular Definitional, Scenario & Relational Statements | 3     | Pri definiciji pride do prekrivanja med AC4 in AC5 v primeru, ko ima obdobje stroške, izbrana kategorija pa ne. |
+| E2.5 Singular Security & Privacy Properties | 5     | Varnostne zahteve so definirane samo v enem AC.                                                                 |
+| E3.1 Verification Criteria & Measurable Outcomes |       |                                                                                                                 |
+| E3.2 Verification Scenarios & Validation Methods |       |                                                                                                                 |
+| E3.3 Comprehensive Verification Coverage |       |                                                                                                                 |
+| E3.4 Verification Completion & Readiness |       |                                                                                                                 |
+
+**Utemeljitve – Expressive**
+
+AC1 – izbira obdobja
+- E1: Kriteriji so strogo določeni, zato si jih težko kdo razlagal na drugačen način kot so predpostavljeni.
+- E1.5: V kriteriju je točno zapisano, da se izpisi prikažejo za naše določeno obdobje.
+- E2.1: Kriterij preverja samo porabo, ki je sicer razdeljena na 3 dele: skupna poraba, število stroškov in povprečna poraba na dan, ampak vsi trije dejansko opisujejo isto statistiko.
+
+AC2 – poraba po kategorijah
+- E1: Uporabljen jezik ni dvoumen, interpretacija kriterija bo torej ostala ista ne glede kdo ga prebere.
+- E2.1: Opisan je prikaz le ene stvari na strani, statistike za določeno obdobje.
+- E3.2: Testiranje je možno z izbiro poljubnih datumov in preverjanjem izpisov, ki jih dobimo na tabeli.
+
+AC3 – primerjava mesecev
+- E1.2, E1.3, E1.5: Časovni okvir na pogled ni dovolj specifičen, več mesecev si lahko nekdo razlaga kot 3 nekdo kot 6+. Predlog: časovni okvir bi lahko bil bolje določen, npr. izberemo obdobje od januarja do julija.
+- E2.1: Preverja se le poraba med meseci, gre za eno specifično funkcionalnost na strani.
+- E3.2: To lahko preprosto testiramo z izbiro več mesecev in pregledom njihovih grafov.
+
+AC4 – kategorija skozi mesece
+- E1: Kriterij jasno pove, da graf po izbiri ene kategorije prikaže samo porabo v tej kategoriji po mesecih, zato ni dvoma, kaj se prikaže.
+- E3.2: Preverimo ga tako, da izberemo kategorijo in primerjamo graf z zneski stroškov, ki so v tej kategoriji.
+
+AC5 – prazno obdobje
+- E1: Kriterij jasno pove, da se namesto grafov prikaže sporočilo »V izbranem obdobju ni stroškov«.
+- E1.3: Nejasno je samo, katere kartice prikažejo 0, saj ni naštet seznam kartic (skupna poraba, število stroškov, povprečje na dan). Predlog: naštej kartice, ki prikažejo 0 (skupna poraba, število stroškov in povprečje na dan).
+- E3.2: Preverimo ga tako, da izberemo obdobje brez stroškov in preverimo kartice in sporočilo.
+
+AC6 – neveljavno obdobje
+- 
+
+AC7 – lastni podatki
+- 
 
 ### Precise
 
-| Kriterij | Ocena         | Utemeljitev                                                                                                                                                                                                   | Predlog izboljšave                                                                                                 |
-|---|---------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
-| AC1 – izbira obdobja | Ustreza       | V AC ni določeno, kaj se zgodi, če izberemo končni datum pred začetnim ali pa če izbran mesec nima porabe, ampak sta pomanjkljivosti pokriti v AC5 in AC6, je pa navedeno da je za prikaz potrebna prijava. | -                                                                                                                  |
-| AC2 – poraba po kategorijah | Ne ustreza    | Ni pokrito, kaj se zgodi, če obdobje nima porabe za kategorijo, ali se izpiše 0 € ali je polje prazno.                                                                                                         | Določitev tega, kaj se zgodi če obdobje nima porabe v kategoriji, prikaz praznih kategorij ali prikaz vrednosti 0. |
-| AC3 – primerjava mesecev | Delno ustreza | Dobro je določeno vse, tudi scenarij če mesec nima porabe, edina pomanjkljivost je, da ne vemo kaj se zgodi z mejo, ali se zadnji določen mesec prikaže?                                                        | Strožja določitev dogajanja na mejnih mesecih.                                                                       |
-| AC4 – kategorija skozi mesece | Delno ustreza | Ni določeno, kaj se zgodi z mesecem, v katerem izbrana kategorija nima stroškov: ali se prikaže 0 € ali mesec izpade iz grafa. | Dopolniti kriterij, da mesec brez stroškov v izbrani kategoriji prikaže 0 €. |
-| AC5 – prazno obdobje | Delno ustreza | Kriterij ne pove, kaj se zgodi, ko ima obdobje stroške, vendar izbrana kategorija (AC4) nima nobenega. Ni določeno, ali se takrat prikaže sporočilo kot pri praznem obdobju ali graf z ničlami. | Ločiti prazno obdobje (sporočilo) od prazne izbrane kategorije v obdobju s stroški (graf z 0 €). |
-| AC6 – neveljavno obdobje |               |                                                                                                                                                                                                               |                                                                                                                    |
-| AC7 – lastni podatki |               |                                                                                                                                                                                                               |                                                                                                                    |
+| Praksa | Ocena | Utemeljitev |
+|---|---|---|
+| P1.1 Declared Assumptions & Dependencies | | |
+| P1.2 Explicit Constraint & Scope Boundaries | | |
+| P1.3 Requirement/Task-Level Dependency & Risk Traceability | | |
+| P1.4 Dependency Verification & Failure-Mode Handling | | |
+| P2.1 Functional and User Requirement Coverage | | |
+| P2.2 Exceptional Behavior & Scope Definition | | |
+| P2.3 Technical, Operational & Quality Constraints | | |
+| P2.4 Dependency & Delivery Planning | | |
+| P2.5 Specification Completeness Management | | |
 
+**Utemeljitve – Precise**
 
-Ocena EPIC: Samuel (AC1–AC3), Jure (AC4–AC5), Anže (AC6–AC7)
+AC1 – izbira obdobja
+- P2.2: V AC ni določeno, kaj se zgodi, če izberemo končni datum pred začetnim ali pa če izbran mesec nima porabe, ampak sta pomanjkljivosti pokriti v AC5 in AC6.
+- P1.1: Navedeno je, da je za prikaz potrebna prijava.
+
+AC2 – poraba po kategorijah
+- P2.2: Ni pokrito, kaj se zgodi, če obdobje nima porabe za kategorijo, ali se izpiše 0 € ali je polje prazno. Predlog: določitev tega, kaj se zgodi če obdobje nima porabe v kategoriji, prikaz praznih kategorij ali prikaz vrednosti 0.
+
+AC3 – primerjava mesecev
+- P2.2: Dobro je določeno vse, tudi scenarij če mesec nima porabe.
+- P1.2: Edina pomanjkljivost je, da ne vemo kaj se zgodi z mejo, ali se zadnji določen mesec prikaže? Predlog: strožja določitev dogajanja na mejnih mesecih.
+
+AC4 – kategorija skozi mesece
+- P2.2: Ni določeno, kaj se zgodi z mesecem, v katerem izbrana kategorija nima stroškov: ali se prikaže 0 € ali mesec izpade iz grafa. Predlog: dopolniti kriterij, da mesec brez stroškov v izbrani kategoriji prikaže 0 €.
+
+AC5 – prazno obdobje
+- P2.2: Kriterij ne pove, kaj se zgodi, ko ima obdobje stroške, vendar izbrana kategorija (AC4) nima nobenega. Ni določeno, ali se takrat prikaže sporočilo kot pri praznem obdobju ali graf z ničlami. Predlog: ločiti prazno obdobje (sporočilo) od prazne izbrane kategorije v obdobju s stroški (graf z 0 €).
+
+AC6 – neveljavno obdobje
+- 
+
+AC7 – lastni podatki
+- 
+
 ### Ugotovitve
-
-
 
 ## Naloge in GitHub Issues
 
