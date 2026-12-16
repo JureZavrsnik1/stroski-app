@@ -2,7 +2,7 @@
 
 **Člani skupine:** Jure Završnik, Samuel Perovšek, Anže Pergar
 
-**Agilna tabla:** [GitHub Project – Sprint 1](POVEZAVA_DO_TABLE)
+**Agilna tabla:** [GitHub Project – Sprint 1](https://github.com/users/JureZavrsnik1/projects/1)
 
 **Glavni issue:** [#28 US7 – Statistika porabe](https://github.com/JureZavrsnik1/stroski-app/issues/28)
 
@@ -97,7 +97,10 @@ Lestvica ocen:
 | AC6 – neveljavno obdobje |               |                                                                                                                                                                                                               |                                                                                                                    |
 | AC7 – lastni podatki |               |                                                                                                                                                                                                               |                                                                                                                    |
 
+
+Ocena EPIC: Samuel (AC1–AC3), Jure (AC4–AC5), Anže (AC6–AC7)
 ### Ugotovitve
+
 
 
 ## Naloge in GitHub Issues
