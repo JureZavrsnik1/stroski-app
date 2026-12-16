@@ -101,7 +101,7 @@ public class ProracunController {
         Map<Long, Double> poraba = new HashMap<>();
         for (Object[] vrstica : strosekRepository.porabaPoKategorijah(
                 uporabnik.getId(), izbraniMesec.atDay(1), izbraniMesec.atEndOfMonth())) {
-            poraba.put((Long) vrstica[0], ((Number) vrstica[1]).doubleValue());
+            poraba.put((Long) vrstica[0], ((Number) vrstica[2]).doubleValue());
         }
 
         Map<Long, Double> proracuni = new HashMap<>();
